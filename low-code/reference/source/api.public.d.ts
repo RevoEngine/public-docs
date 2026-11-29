@@ -379,6 +379,8 @@ declare class api {
      *   All attempts share one deadline. External effects and JavaScript state
      *   are not rolled back; retryable does not authorize replaying a whole Job.
      * - Parallel tx.* operations are rejected; await each tx.* call sequentially.
+     * - tx.trigger* stages durable automation with the data writes. A failed admission
+     *   aborts the transaction. Publication starts after commit and can recover a lost wake.
      *
      * Example:
      * await api.transactionDatabase(async (tx) => {
@@ -1214,7 +1216,9 @@ declare class api {
   static triggerJobs(items: JobTriggerItem[], options: { idempotencyKey: string }): Promise<string[]>;
 
   /**
-     * Schedules a webhook delivery.
+     * Commits a webhook for delivery and returns its ID. Delivery runs asynchronously.
+     * An optional idempotencyKey of up to 256 UTF-8 bytes recovers the original ID for
+     * the same request. Reusing the key with different input is a conflict.
      *
      * Notes:
      * - Pass `{ scheduleFor }`; the maximum horizon is 30 days.
@@ -1222,7 +1226,7 @@ declare class api {
      * - Unavailable with `readOnly: true` (throws an error).
      *
      * Example:
-     * const webhook = await api.triggerWebhook({
+     * const webhookId = await api.triggerWebhook({
      *   request: {
      *     url: 'https://example.com/hook',
      *     method: 'POST',
@@ -1233,9 +1237,9 @@ declare class api {
      * });
      */
   static triggerWebhook(
-      webhook: WebhookInput,
+      webhook: WebhookInput & { idempotencyKey?: string },
       options?: AutomationScheduleOptions,
-    ): Promise<Webhook>;
+    ): Promise<string>;
 
   /** Cancel by jobIds OR a non-empty platform filter. Unavailable with `readOnly: true` (throws an error).
      * Returns a durable operation over frozen IDs; counters describe requests processed, not downstream completion.

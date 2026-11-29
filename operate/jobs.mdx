@@ -159,9 +159,28 @@ The Platform API accepts `{ items, idempotencyKey }` at `POST /api/v1/automation
 
 Receipts survive Job-history cleanup. Retrying an old key can therefore return IDs whose history has expired; it does not recreate those Jobs. Use a new key only for an intentional new operation.
 
-This API commits Job admission in its own transaction. It does not join `api.transactionDatabase` or `tx.*`; calling it inside a database transaction callback does not make a later database rollback cancel accepted Jobs.
+Standalone `api.triggerJobs()` commits Job admission independently. Use `tx.triggerJobs()` when rolling back the surrounding business write should also discard the batch.
 
 For more work, send bounded pages and await each admission. Ordinary SDK request batching is separate: it groups transport calls and is not a transaction. A successful receipt means accepted, not completed; follow the returned Job IDs.
+
+### Stage a Job with a database write
+
+Use `tx.triggerJob()` in a low-code Component when the Job should be admitted only after a business write commits. This example uses an `orders` Database with `orderId` as its primary key and an active `Fulfill order` Job Template that reads the order ID from the trigger input.
+
+```js
+const { orderId } = api.input();
+if (typeof orderId !== 'string' || !orderId) {
+  throw new Error('orderId is required');
+}
+
+return await api.transactionDatabase(async (tx) => {
+  await tx.upsertDatabaseData('orders', [{ orderId, status: 'READY' }], { return: false });
+  const jobId = await tx.triggerJob('Fulfill order', { input: { orderId } });
+  return { orderId, jobId };
+});
+```
+
+The Component needs Database write access and permission to run the template. After commit, use the returned `jobId` in **Job History** to follow execution. For an ordered, idempotent batch that shares the same business transaction, use `tx.triggerJobs()` with the batch shape above. See [transactional automation](/low-code/database#commit-data-and-automation-together).
 
 ### Producer budgets
 

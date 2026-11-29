@@ -24725,7 +24725,7 @@
     },
     "/api/v1/assistant/threads/stream": {
       "post": {
-        "description": "Create a new thread and stream assistant output as server-sent events.",
+        "description": "Create a new thread and stream assistant output as server-sent events. Use sideChatFrom to save a side chat and its first user message together.",
         "operationId": "AssistantController_createThreadStream",
         "parameters": [],
         "requestBody": {

@@ -10,6 +10,8 @@ Explore a question alongside its original conversation, follow several delegated
 ## Highlights
 
 - Open a side chat from a message or selected excerpt and return to it from Summary.
+- Drag a saved conversation from **Threads** into the Composer to reference it in your draft.
+- Commit database changes and native automation together in low-code. Follow webhook delivery in history after commit.
 - Choose Ultra for a single Assistant turn and follow delegated work in the Subagents dialog.
 - Schedule, edit, or run a one-time reminder from its conversation.
 - Author JavaScript or TypeScript directly in a Job template and inspect its saved source in Job History.
@@ -29,6 +31,14 @@ Ask the Assistant to open an independent conversation, side chat, or ordinary fo
 Open **Conversation details** or use `/summary` to return to side chats, resources, Studio sessions, saved reminders, or subagents. **Changes** opens recorded version comparisons. **Background tasks** shows the latest reported status of Jobs, commands on connected terminals, independent Agent runs, and tracked conversations, with links to their results. Runs started from this conversation appear automatically. Choose an existing Agent run from the list to follow it here. Delegated subagents have their own section. On wide screens, Summary sits beside the messages above the Composer. In compact layouts it opens over the conversation.
 
 Use **Pin** to keep a conversation at the top of your Threads list. Choose **Archive** to set it aside while keeping it available to reopen. See [Assistant conversations](/ai/assistant).
+
+Drag a saved conversation from **Threads** into the Composer to add a reference at the drop position or append it to the draft. See [Platform references](/ai/assistant#platform-references).
+
+## Commit automation with your data
+
+A low-code database transaction can now stage a Job, Event, outbound webhook, or Job Template target alongside business writes. The staged automation becomes durable on commit. If the transaction rolls back, the staged work is discarded. Check execution or delivery separately using the returned IDs. See [transactional automation](/low-code/database#commit-data-and-automation-together), the [Job example](/operate/jobs#stage-a-job-with-a-database-write), and the [webhook example](/operate/webhooks#stage-a-webhook-with-a-database-write).
+
+Webhook details also surface the receiver HTTP status and retained response diagnostics when available. See [Delivery attempts](/operate/webhooks#attempt-lifecycle).
 
 ## Delegate parallel work with Ultra
 

@@ -62,6 +62,38 @@ The Platform API also supports searchable `metadata`, static-egress `proxy`, `ma
 
 The webhook request field is `maxRetries`; `maxAttempts` is rejected. An instance retry policy can impose a lower cap. Job and Agent retry policies keep their separate `maxAttempts` contract.
 
+## Stage a webhook with a database write
+
+Use `tx.triggerWebhook()` in a low-code Component when an outbound notification should be admitted only if a business write commits. This example requires write access to the `orders` Database with `orderId` as its primary key, and permission to trigger webhooks. Replace the example URL with an authorized test receiver.
+
+```js
+const { orderId } = api.input();
+if (typeof orderId !== 'string' || !orderId) {
+  throw new Error('orderId is required');
+}
+
+const deliveryKey = 'order-ready:' + orderId;
+
+return await api.transactionDatabase(async (tx) => {
+  await tx.upsertDatabaseData('orders', [{ orderId, status: 'READY' }], { return: false });
+  const webhookId = await tx.triggerWebhook({
+    idempotencyKey: deliveryKey,
+    request: {
+      url: 'https://partner.example.com/v1/order-notifications',
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'idempotency-key': deliveryKey,
+      },
+      body: { orderId, status: 'READY' },
+    },
+  });
+  return { orderId, webhookId };
+});
+```
+
+Use a stable key per business operation. RevoEngine's `idempotencyKey` identifies admission for an identical request. The request header lets a receiver that supports idempotency deduplicate the business effect. After commit, find the returned `webhookId` in **Webhooks** and inspect delivery separately. A rollback discards the staged webhook.
+
 ## Credentials and sensitive details
 
 Static headers are persisted configuration. Do not place a long-lived API key in a screenshot, example, searchable metadata, or unmasked history.
@@ -74,7 +106,7 @@ If a Webhook must contain a sensitive header, disable unnecessary detail retenti
 
 The Webhooks grid is operational history. A row records status, attempt count, scheduled time, elapsed time, payload size, creator, and metadata. **Message**, immediately after Size, previews the persisted request when it is at most 32 KiB; larger requests show a compact placeholder and remain available from Webhook details. You can still filter by fields in the complete stored request. The outbound request belongs to this one Webhook; delivery attempts are separate evidence, not copies of the request payload.
 
-Open **Delivery attempts** in the Webhook details to inspect each attempt's scheduled, started, response, and retry timestamps, result, and duration. Entries are paginated. The API equivalent is `GET /api/v1/automation/webhook/{webhookId}/attempts?offset=0&limit=20`; it returns `{ data, total, offset, limit }` and accepts a maximum limit of 200.
+Open **Delivery attempts** in the Webhook details to inspect the recorded result, receiver HTTP status when available, timestamps, and duration. Open **Response** to see retained response metadata and headers. A body sample is visible when available under the instance's capture policy. Entries are paginated. The API equivalent is `GET /api/v1/automation/webhook/{webhookId}/attempts?offset=0&limit=20`; it returns `{ data, total, offset, limit }` and accepts a maximum limit of 200.
 
 A delayed Webhook starts `SCHEDULED`; an immediately eligible one starts `PENDING`. `PROCESSING` means delivery is in progress. `FINISHED`, `ERROR`, and `CANCELLED` describe its terminal outcome. `scheduledFor` retains the initial requested time, while `nextEligibleAt` can change for retry backoff.
 

@@ -32,6 +32,8 @@ Notes:
   All attempts share one deadline. External effects and JavaScript state
   are not rolled back; retryable does not authorize replaying a whole Job.
 - Parallel tx.* operations are rejected; await each tx.* call sequentially.
+- tx.trigger* stages durable automation with the data writes. A failed admission
+  aborts the transaction. Publication starts after commit and can recover a lost wake.
 
 ### Signature
 

@@ -9,7 +9,9 @@ icon: code
 
 ## `api.triggerWebhook()`
 
-Schedules a webhook delivery.
+Commits a webhook for delivery and returns its ID. Delivery runs asynchronously.
+An optional idempotencyKey of up to 256 UTF-8 bytes recovers the original ID for
+the same request. Reusing the key with different input is a conflict.
 
 Notes:
 - Pass `&#123; scheduleFor &#125;`; the maximum horizon is 30 days.
@@ -20,14 +22,14 @@ Notes:
 
 ```ts
 static triggerWebhook(
-      webhook: WebhookInput,
+      webhook: WebhookInput & { idempotencyKey?: string },
       options?: AutomationScheduleOptions,
-    ): Promise<Webhook>;
+    ): Promise<string>;
 ```
 ### Example
 
 ```ts
-const webhook = await api.triggerWebhook({
+const webhookId = await api.triggerWebhook({
   request: {
     url: 'https://example.com/hook',
     method: 'POST',

@@ -62,6 +62,8 @@ curl --request POST "$REVO_API_URL/api/v1/automation/event/$EVENT_ID/run" \
   The Event message is routing context, not financial truth. The target must reload balance, order status, and prior transaction state under its own principal before it commits a side effect.
 </Note>
 
+If the Event depends on a database write committing, stage it with [`tx.triggerEvent()` inside the database transaction](/low-code/database#commit-data-and-automation-together). After commit, inspect the returned occurrence in **Event History**.
+
 ## Trigger a controlled test
 
 Saved active custom Events expose **Run** to `AUTOMATION_RUNNER` and `AUTOMATION_ADMIN`.
