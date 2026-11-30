@@ -818,6 +818,75 @@ declare class api {
   static getCurrentInstance(): string;
 
   /**
+     * Read tenant resources through the same query services as the Platform API.
+     * Each resource requires its own read roles from the runtime executor and authenticated recipient.
+     * Jobs requires AUTOMATION_READ, AUTOMATION_ADMIN, or INSTANCE_ADMIN.
+     * Inline code Jobs are visible only to their initiator.
+     *
+     * The catalog also includes Templates, Events, Schedule, EventsHistory, Webhooks,
+     * Endpoints, Components, Users, Groups, RoleGroups, Secrets and Databases.
+     * Catalog queries use SelectItem expressions, groupBy, distinct, joins and ordered CTEs.
+     * Point every join table and CTE from.table at an admitted resource or earlier CTE.
+     * For raw catalog expressions use one parameterized arithmetic operator, such as
+     * { raw: '{0} + {1}', args: [{ field: 'version' }, { value: 1 }], as: 'nextVersion' }.
+     * Keys and SecretsData require options.id and expose metadata. Logs queries follow
+     * the REST log role, field and provider limits. DatabaseData takes a logical name
+     * and uses the same relation and expression admission as getDatabaseData.
+     * An instance catalog CTE can use a previous CTE. Use typed expressions or a result
+     * filterType for computed CTE columns and an alias for every derived column you reuse.
+     *
+     * Select named fields with fields. Omit fields or use an empty array for the standard
+     * history projection. inputs, output, origin and executionPolicySnapshot are projection-only
+     * JSON fields. Explicit inputs retain Vault masking.
+     * Filter scalar fields with and, or, not, eq, in, isNull, or isNotNull. Use gt, gte, lt, and lte
+     * for dates and numbers. UUIDs and text use strings, dates use UTC ISO 8601 strings, numbers
+     * use finite numbers, and booleans use true or false. Boolean fields omit in.
+     * For example, jobId and jobTemplateId are UUIDs, createdAt and terminalAt are dates,
+     * status and jobOutcome are text, processingTime and jobAttemptCount are numbers,
+     * and jobTerminal and jobRecovered are booleans.
+     *
+     * Sort by scalar fields in an ordered array (prefix a field with "-" for DESC) or by an
+     * ordered field-to-direction object. jobId ASC is the default and breaks ties unless already
+     * specified. skip defaults to 0. take defaults to 100 and permits 1–10000, or 0 with count:true.
+     * The result contains data, results (page size), next, and total only with count:true.
+     *
+     * @example
+     * ```ts
+     * const page = await api.queryInstance('Jobs', {
+     *   fields: ['jobId', 'createdAt', 'jobTemplateId', 'status'],
+     *   filter: { and: [
+     *     { field: 'createdAt', op: 'gte', value: '2026-10-26T14:00:00Z' },
+     *     { field: 'createdAt', op: 'lt', value: '2026-10-26T19:00:00Z' },
+     *   ] },
+     *   sort: ['-createdAt'],
+     *   skip: 0,
+     *   take: 20,
+     *   count: true,
+     * });
+     * const jobId = page.data[0]?.jobId;
+     * if (jobId) {
+     *   const exact = await api.queryInstance('Jobs', {
+     *     fields: ['jobId', 'status', 'output'],
+     *     filter: { field: 'jobId', op: 'eq', value: jobId },
+     *     take: 1,
+     *   });
+     *   api.log({ message: 'Job status', args: { jobId, status: exact.data[0]?.status } });
+     * }
+     * ```
+     */
+  static queryInstance(resource: 'Jobs', query?: APIInstanceJobsQuery): Promise<APIInstanceJobsResult>;
+
+  static queryInstance(resource: 'Jobs', query: APIInstanceAdvancedJobsQuery): Promise<APIInstanceQueryResult>;
+
+  static queryInstance(resource: APIInstanceCatalogResource, query?: APIInstanceCatalogQuery): Promise<APIInstanceQueryResult>;
+
+  static queryInstance(resource: APIInstanceMetadataResource, query: APIInstanceBoundQuery): Promise<APIInstanceQueryResult>;
+
+  static queryInstance(resource: 'Logs', query?: APIInstanceBasicQuery): Promise<APIInstanceQueryResult>;
+
+  static queryInstance(resource: 'DatabaseData', query: APIInstanceDatabaseDataQuery): Promise<APIInstanceQueryResult>;
+
+  /**
      * Reads data from platform-managed sources.
      *
      * Example:

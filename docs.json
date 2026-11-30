@@ -676,6 +676,7 @@
                     "group": "Platform",
                     "pages": [
                       "low-code/reference/api/getCurrentInstance",
+                      "low-code/reference/api/queryInstance",
                       "low-code/reference/api/getInstanceData",
                       "low-code/reference/api/getInstanceDetails",
                       "low-code/reference/api/publishMessage"

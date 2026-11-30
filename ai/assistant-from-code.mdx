@@ -161,6 +161,13 @@ changes or unavailable replay require canonical conversation refetch. Never repe
 a create, send or resolution command merely to reconnect. Access is checked again
 while reading and before result delivery.
 
+An authenticated owner can follow the conversation and its subagents through one
+Platform API stream at `GET /api/v1/assistant/threads/{id}/family/stream`.
+Each `family.event` identifies the conversation that produced it. Reconnect using
+the last event ID as `Last-Event-ID` or `after`. On `family.replay.miss`, reload
+the saved conversation and subagent snapshots before reconnecting. This stream
+observes existing work.
+
 When relaying events through an SSE Endpoint, prefix or envelope child event names
 such as `ai.done`. Only the Endpoint owner emits its final completion event.
 Context compaction is managed automatically by the Agent Harness; this workflow

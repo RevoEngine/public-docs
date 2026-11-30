@@ -55,7 +55,7 @@ Its differentiation is **grounded context plus governed action**: it can inspect
 
 With Standard planning, open the Composer’s model and reasoning menu and move the reasoning slider past **Extra High** to **Ultra**. Ultra applies to one turn. The Composer restores your usual reasoning for the next message. For substantial work the Assistant can delegate an isolated task or run independent checks in parallel. An Ultra turn can start up to five subagents.
 
-Each subagent uses Medium reasoning by default and can use up to High. The Assistant can choose its own model tier or a lower one. Open **Agents** using the robot icon in the Composer, or select a named agent in the activity timeline. The robot icon pulses while a delegated agent is active. **Summary** has its own control in the conversation header. Switch tabs to see each assignment, model, reasoning level, live progress and result. The Assistant waits for the required results before writing its answer.
+Each subagent uses Medium reasoning by default and can use up to High. The Assistant can choose its own model tier or a lower one. Open **Agents** using the robot icon in the Composer, or select a named agent in the activity timeline. The robot icon pulses while a delegated agent is active. Select an agent to see its assignment, model, reasoning level, live progress and result. Open its **Summary** for sources and artifacts or select its context indicator for usage. The main Assistant can keep working and review results as they arrive. If a delegated operation needs approval, the request appears in the main conversation with the agent name and operation details. Approving or rejecting advances the agent that requested the decision.
 
 ## Schedule a follow-up
 
@@ -203,6 +203,8 @@ See [Approvals and plans](/ai/approvals-and-plans) for how **Auto Review** handl
 Assistant turns stream messages, progress, tool activity, and action-required events as they happen. When background processing is enabled, the server can continue a persisted turn after the client disconnects; reopening the thread hydrates the current durable state.
 
 In **Personalization → Defaults → Messages during a run**, choose what Enter and the send button do while the assistant is working. **Queue** sends the message after the current turn and is the default. **Steer** adds it to the current turn without interrupting the assistant. Press **Ctrl+Enter** on Windows or Linux, or **Command+Enter** on Mac, to use the other action for that message.
+
+Use **Steer** in the main conversation to change an assignment while its subagents are working or awaiting a decision. The main Assistant receives the new direction, including when it was waiting for a delegated result. Any pending approval remains a separate decision.
 
 When the Assistant asks for clarification, you can choose an offered answer or write your own correction. Independent questions can appear together in one request. If your decision depends on an explanation, say so: submitting that response does not approve a proposed change or close the underlying decision. Passwords requested for a connected browser use a separate secure dialog.
 

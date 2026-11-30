@@ -14,7 +14,7 @@
     "platformOpenApi": {
       "snapshot": "api-reference/source/platform.openapi.json",
       "published": "api-reference/openapi.json",
-      "operations": 603
+      "operations": 604
     },
     "lowCodeRuntime": {
       "snapshot": "low-code/reference/source/api.public.d.ts",
@@ -90,6 +90,7 @@
         "low-code/reference/api/exit.mdx",
         "low-code/reference/api/throw.mdx",
         "low-code/reference/api/getCurrentInstance.mdx",
+        "low-code/reference/api/queryInstance.mdx",
         "low-code/reference/api/getInstanceData.mdx",
         "low-code/reference/api/getInstanceDetails.mdx",
         "low-code/reference/api/publishMessage.mdx",

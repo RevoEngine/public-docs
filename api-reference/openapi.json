@@ -24377,7 +24377,7 @@
         ]
       },
       "post": {
-        "description": "Create or re-enable a stable share link for a thread owned by the current user.",
+        "description": "Create or update a stable read-only link for a thread owned by the current user.",
         "operationId": "AssistantController_enableThreadShare",
         "parameters": [
           {
@@ -24389,6 +24389,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantThreadShareDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Thread share enabled."
@@ -24447,7 +24457,7 @@
     },
     "/api/v1/assistant/shared/{shareId}": {
       "get": {
-        "description": "Get a read-only shared thread by share ID.",
+        "description": "Get a read-only shared thread by share ID, with direct subagents when explicitly shared.",
         "operationId": "AssistantController_getSharedThread",
         "parameters": [
           {
@@ -24649,6 +24659,16 @@
               "example": false,
               "type": "boolean"
             }
+          },
+          {
+            "name": "subagentThreadId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Read an explicitly shared direct subagent through the same link."
           }
         ],
         "responses": {
@@ -24693,6 +24713,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "subagentThreadId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Read an explicitly shared direct subagent through the same link."
           }
         ],
         "responses": {
@@ -24745,6 +24775,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "subagentThreadId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Read an explicitly shared direct subagent through the same link."
           }
         ],
         "responses": {
@@ -25354,7 +25394,7 @@
     },
     "/api/v1/assistant/threads/{id}/steer": {
       "post": {
-        "description": "Append a user update to the active turn so its next model round receives it after tool results. Start a normal message turn when the thread is ready and idle.",
+        "description": "Add user input to the active parent or subagent turn after the current tool results. Wake a parent that is waiting for delegated results. An idle parent starts a normal turn.",
         "operationId": "AssistantController_steerThread",
         "parameters": [
           {
@@ -25385,6 +25425,9 @@
           },
           "404": {
             "description": "Thread not found."
+          },
+          "409": {
+            "description": "The subagent is awaiting a decision or is no longer processing. Steer the parent to change direction."
           }
         },
         "security": [
@@ -26060,6 +26103,52 @@
           }
         ],
         "summary": "Cancel thread.",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/threads/{id}/family/stream": {
+      "get": {
+        "description": "Replay ordered public family events after Last-Event-ID or after, then tail the same cursor. The conversation owner can follow it.",
+        "operationId": "AssistantController_streamThreadFamily",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "last-event-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Follow a parent conversation and its subagents.",
         "tags": [
           "Assistant"
         ]
@@ -49241,6 +49330,15 @@
           "status",
           "createdAt"
         ]
+      },
+      "AssistantThreadShareDto": {
+        "type": "object",
+        "properties": {
+          "includeSubagents": {
+            "type": "boolean",
+            "description": "Expose direct delegated conversations and their shareable artifacts through this read-only link. New links default to false. Omit this field to keep the current setting on an existing link."
+          }
+        }
       },
       "ForkThreadDto": {
         "type": "object",
