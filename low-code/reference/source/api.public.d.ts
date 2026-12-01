@@ -852,7 +852,7 @@ declare class api {
      *
      * @example
      * ```ts
-     * const page = await api.queryInstance('Jobs', {
+     * const page = await api.selectInstanceData('Jobs', {
      *   fields: ['jobId', 'createdAt', 'jobTemplateId', 'status'],
      *   filter: { and: [
      *     { field: 'createdAt', op: 'gte', value: '2026-10-26T14:00:00Z' },
@@ -865,7 +865,7 @@ declare class api {
      * });
      * const jobId = page.data[0]?.jobId;
      * if (jobId) {
-     *   const exact = await api.queryInstance('Jobs', {
+     *   const exact = await api.selectInstanceData('Jobs', {
      *     fields: ['jobId', 'status', 'output'],
      *     filter: { field: 'jobId', op: 'eq', value: jobId },
      *     take: 1,
@@ -874,17 +874,17 @@ declare class api {
      * }
      * ```
      */
-  static queryInstance(resource: 'Jobs', query?: APIInstanceJobsQuery): Promise<APIInstanceJobsResult>;
+  static selectInstanceData(resource: 'Jobs', query?: APIInstanceJobsQuery): Promise<APIInstanceJobsResult>;
 
-  static queryInstance(resource: 'Jobs', query: APIInstanceAdvancedJobsQuery): Promise<APIInstanceQueryResult>;
+  static selectInstanceData(resource: 'Jobs', query: APIInstanceAdvancedJobsQuery): Promise<APIInstanceQueryResult>;
 
-  static queryInstance(resource: APIInstanceCatalogResource, query?: APIInstanceCatalogQuery): Promise<APIInstanceQueryResult>;
+  static selectInstanceData(resource: APIInstanceCatalogResource, query?: APIInstanceCatalogQuery): Promise<APIInstanceQueryResult>;
 
-  static queryInstance(resource: APIInstanceMetadataResource, query: APIInstanceBoundQuery): Promise<APIInstanceQueryResult>;
+  static selectInstanceData(resource: APIInstanceMetadataResource, query: APIInstanceBoundQuery): Promise<APIInstanceQueryResult>;
 
-  static queryInstance(resource: 'Logs', query?: APIInstanceBasicQuery): Promise<APIInstanceQueryResult>;
+  static selectInstanceData(resource: 'Logs', query?: APIInstanceBasicQuery): Promise<APIInstanceQueryResult>;
 
-  static queryInstance(resource: 'DatabaseData', query: APIInstanceDatabaseDataQuery): Promise<APIInstanceQueryResult>;
+  static selectInstanceData(resource: 'DatabaseData', query: APIInstanceDatabaseDataQuery): Promise<APIInstanceQueryResult>;
 
   /**
      * Reads data from platform-managed sources.

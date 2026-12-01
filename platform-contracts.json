@@ -90,7 +90,7 @@
         "low-code/reference/api/exit.mdx",
         "low-code/reference/api/throw.mdx",
         "low-code/reference/api/getCurrentInstance.mdx",
-        "low-code/reference/api/queryInstance.mdx",
+        "low-code/reference/api/selectInstanceData.mdx",
         "low-code/reference/api/getInstanceData.mdx",
         "low-code/reference/api/getInstanceDetails.mdx",
         "low-code/reference/api/publishMessage.mdx",
