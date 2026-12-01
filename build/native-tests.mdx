@@ -14,6 +14,12 @@ Native tests verify Component behavior against a captured set of source files an
 
 Independent fixture runs do not create a Studio session, save local changes, or activate runtime. Session tests instead provide evidence for the saved candidate being reviewed. A passing independent run does not approve deployment.
 
+## Run fixtures from Assistant
+
+Assistant can test inline JavaScript or TypeScript or reuse source from an earlier code execution in the same chat. One test run can cover several cases and named suites. Cases within a suite share effect fixtures. Use separate suites when the same call needs different fixture responses. For a regression, run the same cases and fixtures before and after the code change and compare the assertion results.
+
+The tool uses the independent fixture runner. Calls that would reach live services require matching fixtures. RevoShield can use the results when the tested code matches the proposed change.
+
 ## Explore the behavior
 
 <FlowDemo topic="nativeTests" />
