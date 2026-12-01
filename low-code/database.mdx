@@ -238,4 +238,4 @@ Use `{ retry: true, attempts: 3 }` to opt in to **three total attempts**, includ
 
 ## Raw SQL
 
-`api.queryDatabase()` is for parameterized `SELECT` or `WITH` reads when the structured builder cannot express the query. Use the mutation helpers for writes.
+`instance.query()` is for parameterized `SELECT` or `WITH` reads when the structured builder cannot express the query. Use the mutation helpers for writes. Existing `api.queryDatabase()` calls use the same path and are marked deprecated in the editor.

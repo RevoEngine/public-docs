@@ -1,0 +1,27 @@
+---
+title: instance.query()
+sidebarTitle: query()
+description: Public low-code contract, signatures and examples for instance.query.
+icon: code
+---
+
+<span id="instance-query" aria-hidden="true"></span>
+
+## `instance.query()`
+
+Executes one parameterized SQL SELECT/WITH in a read-only transaction.
+Requires INSTANCE_ADMIN on the effective executor. Use select for queries governed by source ACLs.
+
+### Signature
+
+```ts
+static query(sql: string, params?: any[]): Promise<any>;
+```
+### Example
+
+```ts
+const rows = await instance.query('SELECT CAST($1 AS integer) AS value', [42]);
+```
+
+
+See [all instance methods](/low-code/reference/instance) or [runtime basics](/low-code/overview).

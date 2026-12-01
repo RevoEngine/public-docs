@@ -148,6 +148,7 @@ test('every public method overload has exactly one generated method page and nav
     const parsed = ts.createSourceFile('signature.ts', 'declare class Signature {\n' + signatures.map(example => example.code).join('\n') + '\n}', ts.ScriptTarget.Latest, true);
     assert.equal(parsed.statements[0].members.filter(member => member.name?.getText(parsed) === name).length, overloads, key);
   }
-  assert.equal(generated.size, publicMethods.size + 9, 'Only eight namespace indexes and the global index are additional');
+  const namespaces = new Set([...publicMethods.keys()].map(key => key.split('/')[0]));
+  assert.equal(generated.size, publicMethods.size + namespaces.size + 1, 'Only namespace indexes and the global index are additional');
   assert.equal(paths.filter(path => path.startsWith('low-code/reference/')).length, generated.size);
 });

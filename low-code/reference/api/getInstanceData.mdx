@@ -9,7 +9,8 @@ icon: code
 
 ## `api.getInstanceData()`
 
-Reads data from platform-managed sources.
+Reads data from platform-managed sources using legacy query syntax.
+For new code use instance.select with structured filters. Verify fields and both execution identities before migrating existing calls.
 
 ### Signature
 
@@ -36,14 +37,5 @@ static getInstanceData(
       request?: InstanceData,
     ): Promise<any>;
 ```
-### Example
-
-```ts
-const jobs = await api.getInstanceData('Jobs', {
-  take: 20,
-  sort: ['-createdAt'],
-});
-```
-
 
 See [all api methods](/low-code/reference/api) or [runtime basics](/low-code/overview).

@@ -84,10 +84,11 @@ Library paths are case-sensitive. Named exports from an @default element use `li
 
 ## Read platform resources
 
-`api.getDatabaseData()` reads application tables and views. `api.selectInstanceData()` reads platform resources such as Jobs, templates and users using structured query nodes. The executor and the authenticated recipient must each have access to the selected resources. See the [instance resource query contract](/low-code/reference/api/selectInstanceData) for supported fields and permissions.
+`instance.select()` reads platform resources such as Jobs, templates and users, as well as application tables and views. Use `from: { resource: 'Jobs' }` or `from: { database: 'orders' }`. You can join both in the same query. The executor and the authenticated recipient each need access to every source. [Structured instance queries](/low-code/reference/instance/select)
 
 ```js
-const page = await api.selectInstanceData('Jobs', {
+const page = await instance.select({
+  from: { resource: 'Jobs' },
   filter: { field: 'jobId', op: 'eq', value: api.input().jobId },
   fields: ['jobId', 'status', 'createdAt'],
   take: 1,
@@ -97,7 +98,7 @@ return page.data[0] ?? null;
 
 Use the declared response and verify the returned business identifier before acting on a record. A bounded result is only useful if it belongs to the intended resource.
 
-Existing `api.getInstanceData()` calls use field-map filters such as `{ jobId: { equals: id } }`. Keep that syntax when using the [legacy method](/low-code/reference/api/getInstanceData).
+The editor marks `api.getInstanceData()` deprecated. Existing calls keep their field-map filters, such as `{ jobId: { equals: id } }`. Before migrating a saved component, verify the selected fields, the new structured filter and the permissions of both execution identities. [Legacy method](/low-code/reference/api/getInstanceData)
 
 ## Execution rules
 

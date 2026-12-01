@@ -79,6 +79,56 @@ declare class vault {
   static disconnectIntegration(name: string, options?: SecretScopeOptions): Promise<{ name: string; disabled: boolean } | null>;
 }
 
+declare class instance {
+  /**
+     * Reads from an access-controlled instance resource, application table/view, or earlier CTE.
+     * Each source accepts an optional alias. The default field qualifier is its declared name.
+     * For joins, qualify field names. A qualified string such as 'Jobs.status' returns 'Jobs_status'.
+     * Use a field projection with as when you want a different result key. Alias repeated sources.
+     * Joins and ordered CTEs require source access for the caller and executor.
+     * Returns data, results, next, and total when count is true. take defaults to 100 for relational queries.
+     *
+     * Jobs queried directly retain the history projection and Vault masking. Joining Jobs uses metadata only.
+     * Keys and SecretsData require from.options.id. WebhookAttempts requires from.options.webhookId
+     * (take up to 200). JobTriggers requires from.options.jobId (take up to 100) and exposes redacted.
+     * These four resources and Logs are standalone reads.
+     *
+     * @example
+     * const page = await instance.select({
+     *   from: { database: 'integration_sftp' },
+     *   joins: [{
+     *     from: { resource: 'Jobs' }, type: 'left',
+     *     on: { left: 'integration_sftp.jobId', right: 'Jobs.jobId' },
+     *   }],
+     *   fields: ['integration_sftp.fileName', 'Jobs.status'],
+     *   filter: { field: 'integration_sftp.timestamp', op: 'gte', value: '2026-11-30T17:00:00Z' },
+     *   sort: ['-integration_sftp.timestamp', 'integration_sftp.storageEntryId'],
+     *   take: 100,
+     *   count: true,
+     * });
+     */
+  static select(query: APIInstanceJobsQuery & { from: APIInstanceResourceSource<'Jobs'> }): Promise<APIInstanceJobsResult>;
+
+  static select(query: APIInstanceBoundQuery<'JobTriggers', { jobId: string }>): Promise<APIInstanceJobTriggersResult>;
+
+  static select(query: APIInstanceBoundQuery<'WebhookAttempts', { webhookId: string }>): Promise<APIInstanceQueryResult>;
+
+  static select(query: APIInstanceBoundQuery<APIInstanceMetadataResource, { id: string }>): Promise<APIInstanceQueryResult>;
+
+  static select(query: APIInstanceBasicQuery & { from: APIInstanceResourceSource<'Logs'> & { alias?: never } }): Promise<APIInstanceQueryResult>;
+
+  static select(query: APIInstanceRelationalQuery): Promise<APIInstanceQueryResult>;
+
+  /**
+     * Executes one parameterized SQL SELECT/WITH in a read-only transaction.
+     * Requires INSTANCE_ADMIN on the effective executor. Use select for queries governed by source ACLs.
+     *
+     * @example
+     * const rows = await instance.query('SELECT CAST($1 AS integer) AS value', [42]);
+     */
+  static query(sql: string, params?: any[]): Promise<any>;
+}
+
 declare class serviceAccount {
   /** Reads a service account admitted by IAM and its management ACL.
      * Example: const account = await serviceAccount.get({ name: 'erp-sync' });
@@ -618,6 +668,7 @@ declare class api {
      * on the effective executor: saved Endpoint/Job policy, or authenticated caller
      * for direct Sandbox/MCP. currentUser grants no permissions. Typed/ORM helpers
      * retain resource ACLs. For writes use insert/upsert/update/delete or transactionDatabase.
+     * @deprecatedAlias Use instance.query(sql, params).
      */
   static queryDatabase(query: string, params?: any[]): Promise<any>;
 
@@ -818,82 +869,8 @@ declare class api {
   static getCurrentInstance(): string;
 
   /**
-     * Read tenant resources through the same query services as the Platform API.
-     * Each resource requires its own read roles from the runtime executor and authenticated recipient.
-     * Jobs requires AUTOMATION_READ, AUTOMATION_ADMIN, or INSTANCE_ADMIN.
-     * Inline code Jobs are visible only to their initiator.
-     *
-     * The catalog also includes Templates, Events, Schedule, EventsHistory, Webhooks,
-     * Endpoints, Components, Users, Groups, RoleGroups, Secrets and Databases.
-     * Catalog queries use SelectItem expressions, groupBy, distinct, joins and ordered CTEs.
-     * Point every join table and CTE from.table at an admitted resource or earlier CTE.
-     * For raw catalog expressions use one parameterized arithmetic operator, such as
-     * { raw: '{0} + {1}', args: [{ field: 'version' }, { value: 1 }], as: 'nextVersion' }.
-     * Keys and SecretsData require options.id and expose metadata. Logs queries follow
-     * the REST log role, field and provider limits. DatabaseData takes a logical name
-     * and uses the same relation and expression admission as getDatabaseData.
-     * An instance catalog CTE can use a previous CTE. Use typed expressions or a result
-     * filterType for computed CTE columns and an alias for every derived column you reuse.
-     *
-     * Select named fields with fields. Omit fields or use an empty array for the standard
-     * history projection. inputs, output, origin and executionPolicySnapshot are projection-only
-     * JSON fields. Explicit inputs retain Vault masking.
-     * Filter scalar fields with and, or, not, eq, in, isNull, or isNotNull. Use gt, gte, lt, and lte
-     * for dates and numbers. UUIDs and text use strings, dates use UTC ISO 8601 strings, numbers
-     * use finite numbers, and booleans use true or false. Boolean fields omit in.
-     * For example, jobId and jobTemplateId are UUIDs, createdAt and terminalAt are dates,
-     * status and jobOutcome are text, processingTime and jobAttemptCount are numbers,
-     * and jobTerminal and jobRecovered are booleans.
-     *
-     * Sort by scalar fields in an ordered array (prefix a field with "-" for DESC) or by an
-     * ordered field-to-direction object. jobId ASC is the default and breaks ties unless already
-     * specified. skip defaults to 0. take defaults to 100 and permits 1–10000, or 0 with count:true.
-     * The result contains data, results (page size), next, and total only with count:true.
-     *
-     * @example
-     * ```ts
-     * const page = await api.selectInstanceData('Jobs', {
-     *   fields: ['jobId', 'createdAt', 'jobTemplateId', 'status'],
-     *   filter: { and: [
-     *     { field: 'createdAt', op: 'gte', value: '2026-10-26T14:00:00Z' },
-     *     { field: 'createdAt', op: 'lt', value: '2026-10-26T19:00:00Z' },
-     *   ] },
-     *   sort: ['-createdAt'],
-     *   skip: 0,
-     *   take: 20,
-     *   count: true,
-     * });
-     * const jobId = page.data[0]?.jobId;
-     * if (jobId) {
-     *   const exact = await api.selectInstanceData('Jobs', {
-     *     fields: ['jobId', 'status', 'output'],
-     *     filter: { field: 'jobId', op: 'eq', value: jobId },
-     *     take: 1,
-     *   });
-     *   api.log({ message: 'Job status', args: { jobId, status: exact.data[0]?.status } });
-     * }
-     * ```
-     */
-  static selectInstanceData(resource: 'Jobs', query?: APIInstanceJobsQuery): Promise<APIInstanceJobsResult>;
-
-  static selectInstanceData(resource: 'Jobs', query: APIInstanceAdvancedJobsQuery): Promise<APIInstanceQueryResult>;
-
-  static selectInstanceData(resource: APIInstanceCatalogResource, query?: APIInstanceCatalogQuery): Promise<APIInstanceQueryResult>;
-
-  static selectInstanceData(resource: APIInstanceMetadataResource, query: APIInstanceBoundQuery): Promise<APIInstanceQueryResult>;
-
-  static selectInstanceData(resource: 'Logs', query?: APIInstanceBasicQuery): Promise<APIInstanceQueryResult>;
-
-  static selectInstanceData(resource: 'DatabaseData', query: APIInstanceDatabaseDataQuery): Promise<APIInstanceQueryResult>;
-
-  /**
-     * Reads data from platform-managed sources.
-     *
-     * Example:
-     * const jobs = await api.getInstanceData('Jobs', {
-     *   take: 20,
-     *   sort: ['-createdAt'],
-     * });
+     * Reads data from platform-managed sources using legacy query syntax.
+     * @deprecatedInMonaco For new code use instance.select with structured filters. Verify fields and both execution identities before migrating existing calls.
      */
   static getInstanceData(
       dataSource:

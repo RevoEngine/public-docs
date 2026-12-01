@@ -9,6 +9,7 @@ const referenceRoot = join(root, 'low-code', 'reference');
 const snapshot = join(referenceRoot, 'source', 'api.public.d.ts');
 const surfaces = [
   ['vault', 'Vault reference', 'Unified instance and user Secret lifecycle, revision values and OAuth integration management.'],
+  ['instance', 'Instance query reference', 'Structured reads across platform resources and tenant tables or views, plus raw read-only SQL.'],
   ['serviceAccount', 'Service Account reference', 'Service Account lifecycle, management ACLs, execution memberships, and immutable API-key rotation.'],
   ['api', 'api reference', 'Execution, platform, Database, HTTP, automation, and compatibility methods.'],
   ['storage', 'storage reference', 'Explorer Storage folders, objects, sessions, downloads, retention, and lifecycle methods.'],
@@ -265,8 +266,10 @@ function renderMethod(global, methodGroup) {
     .sort((left, right) => right.docs.length - left.docs.length)[0];
   const docs = clean(primary.docs);
   const { description, examples } = splitMethodExamples(docs);
+  const alias = description.match(/^@deprecatedAlias\s+([^\n]+)/m)?.[1];
   const prose = description
-    .replace(/@deprecated\s*/g, '')
+    .replace(/^@deprecatedAlias[^\n]*\n?/gm, '')
+    .replace(/@(?:deprecatedInMonaco|deprecatedAlias|deprecated)\b\s*/g, '')
     .replace(/\n\s*Migration:\s*[\s\S]*$/i, '')
     .split('\n')
     .filter((line) => !/\bdeprecated\b/i.test(line))
@@ -282,7 +285,7 @@ function renderMethod(global, methodGroup) {
     )).join('\n\n')}\n`
     : '';
   const signatures = methodGroup.overloads.map(({ signature }) => signature).join('\n\n');
-  return `<span id="${methodAnchor(global, methodGroup.name)}" aria-hidden="true"></span>\n\n## \`${global}.${methodGroup.name}()\`\n\n${prose}\n\n### ${methodGroup.overloads.length === 1 ? 'Signature' : 'Overloads'}\n\n\`\`\`ts\n${signatures}\n\`\`\`${exampleSection}`;
+  return `<span id="${methodAnchor(global, methodGroup.name)}" aria-hidden="true"></span>\n\n## \`${global}.${methodGroup.name}()\`\n\n${prose}${alias ? `\n\n**Deprecated.** ${alias}` : ''}\n\n### ${methodGroup.overloads.length === 1 ? 'Signature' : 'Overloads'}\n\n\`\`\`ts\n${signatures}\n\`\`\`${exampleSection}`;
 }
 
 function renderSurface([global, title, description], source) {

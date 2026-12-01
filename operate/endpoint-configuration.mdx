@@ -52,7 +52,7 @@ For an application that needs broad instance access while keeping existing per-u
 | Database data helpers, including `api.getDatabaseData()` | The execution account needs a Database read role and access to the selected Database or View. An invocation role alone is insufficient. |
 | `api.getInstanceData('Users')`, Groups, Permission groups, or Keys | The execution account needs an IAM read role; restricted Service Account visibility remains subject to management access. |
 | Storage and Vault | The operation's roles and target access still apply. Personal namespaces and user-scoped Vault keep their ownership rules. |
-| `api.queryDatabase()` | The execution account needs `INSTANCE_ADMIN`. Raw SQL remains restricted to one read-only `SELECT` or `WITH` statement. |
+| `instance.query()` | The execution account needs `INSTANCE_ADMIN`. Raw SQL remains restricted to one read-only `SELECT` or `WITH` statement. |
 | Nested Component execution | It retains the execution authority and business identity. Component execution permissions and applicable source approval still apply. |
 | Job, Event, or Webhook trigger | The execution account needs automation execution permission. A triggered Job then uses its own resolved, persisted execution policy. |
 

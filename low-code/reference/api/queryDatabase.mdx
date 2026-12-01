@@ -15,6 +15,8 @@ on the effective executor: saved Endpoint/Job policy, or authenticated caller
 for direct Sandbox/MCP. currentUser grants no permissions. Typed/ORM helpers
 retain resource ACLs. For writes use insert/upsert/update/delete or transactionDatabase.
 
+**Deprecated.** Use instance.query(sql, params).
+
 ### Signature
 
 ```ts
