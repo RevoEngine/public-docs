@@ -40,7 +40,7 @@ Executions starts with the latest 15 minutes. Choose **Load older** to extend th
 
 ### Compare performance across resources
 
-The **Endpoints** and **Jobs** performance views start with one period. Enable comparison and choose a second UTC period to compare traffic, outcomes, and elapsed time. Daily summaries keep recorded traffic and outcome counts available after detailed execution history expires. Check data coverage before comparing latency or treating a gap as zero. Latency percentiles appear when enough timing measurements are available.
+The **Endpoints** and **Jobs** performance views start with one period. Enable comparison and choose a second UTC period to compare traffic, outcomes, and elapsed time. Daily summaries keep recorded traffic and outcome counts available after detailed execution history expires. When yesterday's endpoint summary is still publishing, the view can show provisional traffic from the recent request records and marks its coverage as incomplete. Check data coverage before comparing latency or treating a gap as zero. Latency percentiles appear when enough timing measurements are available.
 
 The **Webhooks** tab shows deliveries, failures, and the configured retry limit. Elapsed time uses the latest completed attempt when timing is available. Open the [Webhook history](/operate/webhooks#attempt-lifecycle) to investigate an individual delivery.
 
