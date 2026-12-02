@@ -82,6 +82,16 @@ Avoid printing environment dumps, credentials, cookies or signed URLs. Commands 
 
 The CLI operational log lives under the CLI configuration directory at `logs/terminal/<deviceId>/debug.log`. It records selected metadata such as exit code, timeout, truncation and browser action; it does **not** copy raw shell commands, stdout or stderr into that file. The conversation's captured output is a separate surface. Background service process logs are separate again.
 
+The log correlates runner restarts, Node heap and resident memory samples, Live Preview connections and private control outcomes by runner run and conversation. To collect the retained records for one conversation while the runner is active or after it stops, export a private gzip file:
+
+```bash
+revo terminal diagnostics --terminal-id <terminal-uuid> --thread-id <thread-uuid> --output browser-session.log.gz
+```
+
+The export is local and can be attached to a support report explicitly. It excludes browser content, typed input and credentials. It marks the output when its collection limit truncates the retained logs.
+
+In AI Assistant, ask **Give me diagnostics** in the conversation with the issue. An updated, online terminal you own can send the retained archive to your Private Storage and attach it in that conversation. The upload uses Full Network Access or an approved exception. The archive includes Chromium version, disconnect and renderer crash events, and the native crash status and error code when available.
+
 Operational logs rotate daily, compress old files and retain archives for 30 days. Files are owner-readable/writable and directories are owner-only. Log rotation is not a substitute for keeping secrets out of command output.
 
 ## Write a useful application log

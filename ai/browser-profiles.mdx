@@ -35,6 +35,10 @@ A Vault browser profile retains encrypted website state so an authorized browser
 | Let an operations team use a shared service account | Explicitly shared profile with the intended users or Group | Website permissions and ownership; profile access is a credential grant |
 | Test the public customer journey | A clean context without a privileged saved profile | The page works with the intended visitor access |
 
+## Save the current sign-in
+
+In Live Preview, sign in with the temporary **Current session** selected, then open the profile selector, choose **Save current session**, and enter a name. The runner verifies the encrypted state in Vault and keeps the open tabs available. The new private profile is assigned to the same terminal workspace. Open it later and verify that the website still accepts the saved sign-in.
+
 ## Configure and use a profile
 
 1. Connect a compatible [terminal and workspace](/ai/terminals).
@@ -43,6 +47,8 @@ A Vault browser profile retains encrypted website state so an authorized browser
 4. Select the assigned profile in Live Preview, or ask the Assistant to use that authorized profile.
 5. Grant the required network mode in the conversation. Complete login through secure input or private takeover when needed.
 6. After a confirmed save, a fresh compatible browser can restore that website state. Verify the page before performing a consequential action.
+
+Under **Custom defaults**, choose **Browser window** to inherit the terminal setting, use Live Preview only, or open a visible Chromium window. The desktop option applies when you start a new context on your own [desktop-enabled terminal](/ai/browser#open-a-visible-chromium-window).
 
 ## Sharing and simultaneous conversations
 

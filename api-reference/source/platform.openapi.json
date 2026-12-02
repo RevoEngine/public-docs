@@ -23417,7 +23417,7 @@
     },
     "/api/v1/assistant/threads/{id}": {
       "get": {
-        "description": "Get a thread by ID. The response includes share state when a share row exists. An owned conversation includes nextReminder with its earliest scheduled reminder, or null when none is scheduled.",
+        "description": "Get a thread by ID, including current share state. An owned interactive conversation includes an overview of its recent reminders, independent background tasks and immediate subagents. The nextReminder field is the earliest scheduled reminder, even if it is outside the preview.",
         "operationId": "AssistantController_thread",
         "parameters": [
           {
@@ -23431,7 +23431,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Thread returned with current share state."
+            "description": "Complete authorized thread projection with current share and conversation activity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantThreadDetailDto"
+                }
+              }
+            }
           },
           "403": {
             "description": "Forbidden."
@@ -23500,7 +23507,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantBackgroundTasksDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -26172,6 +26186,52 @@
         ]
       }
     },
+    "/api/v1/agents/terminals/{agentTerminalId}/browser-profile-imports/current": {
+      "post": {
+        "operationId": "TerminalBrowserProfileImportController_saveCurrent",
+        "parameters": [
+          {
+            "name": "agentTerminalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCurrentTerminalBrowserProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserProfileImportStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the caller temporary live browser state as a new private Vault profile; personal sessions only",
+        "tags": [
+          "Agent Terminals"
+        ]
+      }
+    },
     "/api/v1/agents/terminals/{agentTerminalId}/browser-profile-imports/{requestId}": {
       "get": {
         "operationId": "TerminalBrowserProfileImportController_status",
@@ -26555,6 +26615,98 @@
         "summary": "Owner removes the profile, its assignments and active writer leases",
         "tags": [
           "Browser Profiles"
+        ]
+      }
+    },
+    "/api/v1/agents/terminals/{agentTerminalId}/browser-sessions/open": {
+      "post": {
+        "operationId": "TerminalGrantController_openBrowserSession[0]",
+        "parameters": [
+          {
+            "name": "agentTerminalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenTerminalBrowserSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenTerminalBrowserProfileResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open or reattach an owned temporary browser in this conversation; repeat the request ID to check progress",
+        "tags": [
+          "Agent Terminals"
+        ]
+      }
+    },
+    "/api/v1/vault/terminals/{agentTerminalId}/browser-sessions/open": {
+      "post": {
+        "operationId": "TerminalGrantController_openBrowserSession[1]",
+        "parameters": [
+          {
+            "name": "agentTerminalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenTerminalBrowserSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenTerminalBrowserProfileResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open or reattach an owned temporary browser in this conversation; repeat the request ID to check progress",
+        "tags": [
+          "Agent Terminals"
         ]
       }
     },
@@ -48092,6 +48244,191 @@
           "model"
         ]
       },
+      "AssistantReminderDto": {
+        "type": "object",
+        "properties": {
+          "reminderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "PROCESSING",
+              "FINISHED",
+              "ERROR",
+              "CANCELLED"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "AGENT",
+              "USER"
+            ]
+          }
+        },
+        "required": [
+          "reminderId",
+          "scheduledFor",
+          "reason",
+          "status"
+        ]
+      },
+      "AssistantBackgroundTaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label for an independent Assistant delivery."
+          },
+          "threadId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "resultMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "status",
+          "resultMessageId"
+        ]
+      },
+      "AssistantBackgroundTasksDto": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantBackgroundTaskDto"
+            }
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantBackgroundTaskDto"
+            }
+          }
+        },
+        "required": [
+          "runs",
+          "threads"
+        ]
+      },
+      "AssistantSubagentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "assistantThreadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "reasoning": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "assistantThreadId",
+          "title",
+          "status",
+          "model",
+          "reasoning",
+          "version",
+          "createdAt"
+        ]
+      },
+      "AssistantThreadDetailDto": {
+        "type": "object",
+        "properties": {
+          "assistantThreadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextReminder": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssistantReminderDto"
+              }
+            ]
+          },
+          "reminders": {
+            "maxItems": 10,
+            "description": "Most recently created reminders, newest first. Available for the owner.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantReminderDto"
+            }
+          },
+          "backgroundTasks": {
+            "description": "Independent Assistant deliveries and authorized linked runs for the owner.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssistantBackgroundTasksDto"
+              }
+            ]
+          },
+          "subagents": {
+            "maxItems": 100,
+            "description": "Immediate unarchived subagents for the owner, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantSubagentSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "assistantThreadId",
+          "status"
+        ]
+      },
       "RunAgentDto": {
         "type": "object",
         "properties": {
@@ -48164,45 +48501,6 @@
         },
         "required": [
           "instruction"
-        ]
-      },
-      "AssistantReminderDto": {
-        "type": "object",
-        "properties": {
-          "reminderId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "scheduledFor": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "SCHEDULED",
-              "PROCESSING",
-              "FINISHED",
-              "ERROR",
-              "CANCELLED"
-            ]
-          },
-          "origin": {
-            "type": "string",
-            "enum": [
-              "AGENT",
-              "USER"
-            ]
-          }
-        },
-        "required": [
-          "reminderId",
-          "scheduledFor",
-          "reason",
-          "status"
         ]
       },
       "AssistantReminderMessageDto": {
@@ -49580,10 +49878,6 @@
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
           },
-          "localProfileId": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
           "name": {
             "type": "string",
             "maxLength": 160
@@ -49592,6 +49886,10 @@
             "type": "object",
             "maxLength": 2000,
             "default": ""
+          },
+          "localProfileId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           },
           "removeLocalCopy": {
             "type": "object",
@@ -49604,7 +49902,44 @@
           "threadId",
           "agentTerminalWorkspaceId",
           "browserSessionId",
-          "localProfileId",
+          "name",
+          "localProfileId"
+        ]
+      },
+      "SaveCurrentTerminalBrowserProfileDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "threadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentTerminalWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "browserSessionId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "description": {
+            "type": "object",
+            "maxLength": 2000,
+            "default": ""
+          }
+        },
+        "required": [
+          "requestId",
+          "threadId",
+          "agentTerminalWorkspaceId",
+          "browserSessionId",
           "name"
         ]
       },
@@ -49628,6 +49963,14 @@
           },
           "alwaysRecord": {
             "type": "boolean"
+          },
+          "browserWindow": {
+            "type": "string",
+            "enum": [
+              "headless",
+              "headed"
+            ],
+            "description": "Default for new browser contexts. Visible windows require local opt-in on a personal desktop terminal."
           },
           "recordingMode": {
             "type": "string",
@@ -49958,7 +50301,7 @@
           "expectedPolicyRevision"
         ]
       },
-      "OpenTerminalBrowserProfileDto": {
+      "OpenTerminalBrowserSessionDto": {
         "type": "object",
         "properties": {
           "requestId": {
@@ -49973,16 +50316,17 @@
             "type": "string",
             "format": "uuid"
           },
-          "browserSessionId": {
+          "url": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "maxLength": 2048,
+            "description": "Initial HTTP(S) URL for a temporary browser session."
           }
         },
         "required": [
           "requestId",
           "threadId",
           "agentTerminalWorkspaceId",
-          "browserSessionId"
+          "url"
         ]
       },
       "OpenTerminalBrowserProfileResultDto": {
@@ -50011,6 +50355,33 @@
         },
         "required": [
           "state"
+        ]
+      },
+      "OpenTerminalBrowserProfileDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "threadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentTerminalWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "browserSessionId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "requestId",
+          "threadId",
+          "agentTerminalWorkspaceId",
+          "browserSessionId"
         ]
       },
       "TerminalBrowserRecordingSourceDto": {

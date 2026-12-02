@@ -13,7 +13,7 @@ Use the Assistant's browser to inspect a web application, reproduce a workflow o
 | Task | Browser behavior | State |
 | --- | --- | --- |
 | Read a public page | Direct retrieval, with isolated rendering fallback when supported | Does not borrow saved login cookies or an interactive session. |
-| Test an application or complete an authorized workflow | Interactive browser on a connected terminal | Each conversation owns its tabs; compatible conversations can share a selected Vault profile and login. |
+| Test an application or complete an authorized workflow | Interactive browser on a connected terminal | Each conversation starts with its own tabs. Conversations owned by the same user can work on a specifically shared tab with matching network access. |
 | Enter a password or complete a human step | Secure input or private takeover in Live Preview | Sensitive input is kept outside the model-visible conversation. |
 | Reuse a login in another chat | Explicitly saved encrypted browser profile | Requires an authorized Vault profile, compatible runner and matching user, instance, device, workspace and network mode. |
 
@@ -56,7 +56,9 @@ The Assistant inspects the current page before interacting, then verifies the vi
 
 ## Follow Live Preview
 
-After a successful browser action, open **Live Preview** from its activity card or the browser shortcut beside the terminal control in Composer. The preview follows the current device, workspace, session and tab. Minimize it and use the compact controller to return.
+In a saved conversation, open the terminal picker and choose the browser action for an online runner. Enter the website address to prepare a temporary session yourself. The Assistant can then use its tabs from that conversation.
+
+Open **Live Preview** from the Browser activity group or from the browser shortcut on the right of Composer. The shortcut opens a single browser directly and offers a choice when several are available. An optional preference in Browser settings opens the preview when the Assistant creates a browser. The FPS control sets the maximum frame rate.
 
 Live Preview requires a personal browser session in RevoEngine. A CLI API key can connect its terminal, but that key or a service-account session cannot authorize the human preview.
 
@@ -66,13 +68,25 @@ Live Preview requires a personal browser session in RevoEngine. A CLI API key ca
 
 <ScreenshotDetail src="/images/asterion/browser-live-preview.jpg" alt="RevoEngine Live Preview displaying the synthetic Asterion customer portal with read-only viewing and a Take control action" width={1920} height={1080} />
 
-Watching is read-only. Use **Take control** for an explicit human step. Private control pauses recording and protects sensitive input from the Assistant. On compatible runners, control can apply to the current tab or the whole conversation browser. Tab-scoped control leaves other explicitly selected tabs available to the Assistant. Ordinary public control can keep recording active.
+On an updated runner, click, scroll, drag or switch tabs directly in Live Preview. The preview can show a different tab from the one the Assistant is working on. When you change the Assistant's tab, it reads the new state before acting again. Use **Private input** to type, paste or sign in. Private input pauses recording.
 
-Choose **Finish & resume** when the step is complete. The Assistant checks fresh page state before continuing; releasing control alone does not prove that login or another operation succeeded. **Skip browser step** declines a requested step: the Assistant acknowledges that decision and can continue independent work. Skip is not a successful login. A disconnected preview does not silently return control.
+Use **Copy current tab reference** to work on that exact tab from another conversation you own. Each conversation needs lasting network access to the session. The tab strip identifies the Assistant tab and the tab being recorded.
 
-Use the preview toolbar to open a tab, close the active tab or stop this conversation's browser. Closing its last tab stops that conversation browser. Minimize or enter fullscreen and return without discarding the floating preview's chosen size.
+When the Assistant requests a private step, **Open browser privately** opens the preview and enables private input. Choose **Finish & resume** when the step is complete. The Assistant checks fresh page state before continuing. **Skip browser step** lets it continue independent work. A disconnected preview leaves private control with the user.
+
+If the request expires, choose **Continue without this step** in the conversation. You can keep using the preview while it is under your private control.
+
+Use the preview toolbar to open a tab, close the active tab or stop this conversation's browser. Closing its last tab stops that conversation browser. Use the browser icon next to **AI Assistant** in the global navigation to reopen a minimized Live Preview from another screen. A single browser opens directly. For several active browsers, choose an entry from the menu. The Composer also keeps its conversation-specific shortcut. The preview remembers the floating window size.
 
 Use takeover for MFA, a site challenge or a sensitive approval that needs a person. For an ordinary password field, the Assistant can request a secure input popup. The value goes to the connected browser session without appearing in the model-visible tool call. Filling it is distinct from submitting the form and verifying login.
+
+## Open a visible Chromium window
+
+On macOS or a Linux desktop, start a foreground terminal with `--allow-browser-headed` to enable visible Chromium windows on that device. Use `--browser-headed` to make a visible window the terminal default for personal Assistant sessions. An owned Vault profile can set **Browser window** to **Show on my desktop**, **Live Preview only**, or **Use terminal default**. To override the default for one launch, ask Assistant to open a browser on your desktop and approve the request. The mode applies when creating a context. Live Preview stays available in either mode.
+
+## Diagnose a page
+
+The Assistant can inspect visible controls inside an iframe, hover, double-click and use the viewport image for pointer input on a canvas or custom widget. Browser diagnostics include recent console levels, error classes, request statuses and navigation timings. Diagnostics exclude credentials, console text and response bodies. Use a separate Playwright context for a repeatable test that needs its own fixtures.
 
 ## Know what survives
 
@@ -85,6 +99,8 @@ Closing one conversation browser closes its tabs without stopping other conversa
 **Vault profiles** are managed in **Settings → Vault → Browser Profiles** on compatible instances and runners. Manage these profiles from your personal browser session.
 
 A profile has an owner, explicit users or Groups, and terminal/workspace assignments. Profile access never replaces access to its assigned workspace. A private profile is restricted by default; changing that policy can make its authenticated website identity available to other eligible users. Review that decision as access to the website account, rather than a cosmetic sharing preference.
+
+To save a temporary session, choose **Save current session** at the bottom of the **Profile** dropdown in Live Preview, then name the new private Vault profile. The open tabs stay in their current session.
 
 The owner can edit metadata and access, inspect active sessions, stop a session, clear saved website state or remove the profile. Revision conflicts require a fresh read before saving. Stopping one context does not clear the last saved login; clearing state does not log the user out of the website's other devices. The management API returns metadata and session information, not cookies, authentication state or data keys.
 
