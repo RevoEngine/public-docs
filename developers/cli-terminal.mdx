@@ -8,6 +8,8 @@ import { ReadingFlow } from "/snippets/reading-flow.jsx";
 
 The terminal connector makes an approved directory on your computer available to the Assistant. The CLI process must remain online. The connection, workspace approval, command policy, network permission and browser authentication are separate controls; start with [Connect a terminal](/ai/terminals).
 
+On managed projects, CLI 2.3.2 selects Realtime from the active project automatically. It can reuse the project's Platform route if discovery is temporarily unavailable and the instance is already known. When an old connection address stops responding, the runner refreshes the route and keeps its existing registration. After an upgrade, restart the runner with your usual project and workspace settings.
+
 <ReadingFlow
   label="Connect the CLI to an Assistant"
   steps={[
