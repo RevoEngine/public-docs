@@ -9,12 +9,8 @@ icon: code
 
 ## `storage.resolveFolderPath()`
 
-Resolves an exact active folder path relative to the default `explorer` root.
-
-Notes:
-- Matching is case-insensitive and follows each parent/name segment; this is not a broad term search.
-- Leading and trailing slashes are optional.
-- Missing, archived, deleted, or inaccessible paths fail without creating folders.
+Matches each active folder segment case-insensitively from the `explorer` root by default.
+Outer slashes are optional. Missing, inaccessible or inactive segments fail without writes.
 
 ### Overloads
 

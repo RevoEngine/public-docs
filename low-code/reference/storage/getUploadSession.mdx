@@ -9,11 +9,7 @@ icon: code
 
 ## `storage.getUploadSession()`
 
-Returns the current upload session state together with uploaded part manifests.
-
-Notes:
-- Available with `readOnly: true` because it only reads session state.
-- Multipart sessions expose uploaded parts with computed byte ranges.
+Reads session state and uploaded multipart byte ranges. Supports read-only execution.
 
 ### Overloads
 

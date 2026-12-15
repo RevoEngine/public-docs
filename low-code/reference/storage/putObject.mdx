@@ -13,8 +13,7 @@ Uploads a small object in one request in the default `explorer` namespace. Set `
 Omit `prepareForRead` for gzip-only writes. `'sync'` waits for a temporary indexed RAW copy, and `'async'` queues it.
 Prepared copies expire after up to 24 hours and inherit access from the archive.
 
-Notes:
-- Unavailable with `readOnly: true` (throws an error).
+Throws if `readOnly: true`.
 
 ### Overloads
 

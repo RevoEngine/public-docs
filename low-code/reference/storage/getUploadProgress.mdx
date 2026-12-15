@@ -1,0 +1,28 @@
+---
+title: storage.getUploadProgress()
+sidebarTitle: getUploadProgress()
+description: Public low-code contract, signatures and examples for storage.getUploadProgress.
+icon: code
+---
+
+<span id="storage-getUploadProgress" aria-hidden="true"></span>
+
+## `storage.getUploadProgress()`
+
+Reads live XLSX indexing progress for an authorized direct upload session.
+Counters and ETA describe the current stage. Unknown totals, percentages and estimates are null.
+Returns null when no fresh snapshot exists. Use getUploadSession for durable completion.
+
+### Signature
+
+```ts
+static getUploadProgress(storageUploadSessionId: string): Promise<StorageUploadProgress | null>;
+```
+### Example
+
+```ts
+const progress = await storage.getUploadProgress(storageUploadSessionId);
+```
+
+
+See [all storage methods](/low-code/reference/storage) or [runtime basics](/low-code/overview).

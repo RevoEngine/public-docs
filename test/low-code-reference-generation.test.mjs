@@ -41,10 +41,16 @@ test('Storage reference shows both id-only and namespace signatures', () => {
   assert.match(reference, /## `storage\.walkFileData\(\)`[\s\S]*?### Overloads[\s\S]*?static walkFileData<T = any>\(\s*storageEntryId: string[\s\S]*?static walkFileData<T = any>\(\s*namespace: string,/);
   assert.match(reference, /## `storage\.compress\(\)`[\s\S]*?### Overloads[\s\S]*?static compress\(storageEntryId: string[\s\S]*?static compress\(namespace: string, storageEntryId: string/);
   const methods = [...reference.matchAll(/^## `storage\.([A-Za-z]+)\(\)`$/gm)].map((match) => match[1]);
-  assert.equal(methods.length, 25);
+  assert.equal(methods.length, 26);
+  assert.ok(methods.includes('getUploadProgress'));
   assert.ok(methods.includes('unpack'));
   for (const name of methods) {
     const section = reference.split(`## \`storage.${name}()\``)[1]?.split('\n## `')[0] ?? '';
+    if (name === 'getUploadProgress') {
+      assert.match(section, /### Signature\s+[\s\S]*static getUploadProgress\(storageUploadSessionId: string\): Promise<StorageUploadProgress \| null>;/);
+      assert.doesNotMatch(section, /### Overloads/);
+      continue;
+    }
     assert.match(section, /### Overloads/);
     assert.equal(section.match(new RegExp(`static ${name}(?:<[^>]+>)?\\(`, 'g'))?.length, 2, name);
   }

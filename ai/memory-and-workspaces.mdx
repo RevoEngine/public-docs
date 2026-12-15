@@ -4,15 +4,16 @@ description: Separate active execution state, bounded learned context, and durab
 icon: folder-tree
 ---
 
-RevoEngine keeps three kinds of state separate. This makes Agent behavior easier to understand, govern, and resume:
+RevoEngine keeps four kinds of state separate. This makes Agent behavior easier to understand, govern, and resume:
 
 | Store | Purpose | Examples |
 | --- | --- | --- |
 | Thread or run state | Continue active work | Messages, current goal, plan, approvals, action results, checkpoint |
-| Memory digest | Reuse concise, stable knowledge | User preference, Agent convention, workspace-specific operating context |
+| Indexed knowledge | Reuse personal and published instance knowledge | Reporting preferences, a verified procedure or a Markdown guide |
+| Agent memory | Resume a recurring task | Last completed interval or delivery receipt |
 | Workspace | Store durable files | Reports, source files, generated artifacts, review material |
 
-Personal preferences and instance-wide policy are configuration, not memory. See [Agent configuration and personalization](/ai/assistant-configuration).
+Explicit settings and instance policies govern how the Assistant runs. Learned preferences can help it adapt within those limits. See [Agent configuration and personalization](/ai/assistant-configuration).
 
 ## Conversation and run continuity
 
@@ -22,9 +23,37 @@ Use this state for live progress. Do not copy every intermediate action into mem
 
 ## How runtime memory works
 
-Interactive Assistant memory remains a bounded digest for its authorized `USER` context. Historical `WORKSPACE` records do not add an automatic runtime memory scope. These digests are soft context: they never override the current request, access controls, approval policy, or verified action results.
+The Assistant retrieves relevant passages from personal entries (`USER`) and published instance knowledge (`INSTANCE`). It also uses your personal digest from settings. Memory is soft context. It can guide a response but cannot override your current request, permissions or verified results.
 
-Autonomous Agent `AGENT` memory is one text value in the **Memory** tab, limited to **20,000 tokens**. Its current text is included in the Agent instructions for every model request. The memory tools read and update the same value; older typed Agent records are retained for historical evidence and are not automatically recalled.
+Open **AI Agents → Memory** to explore knowledge. **Graph** opens on a monochrome map of tags. Larger bubbles and stronger contrast indicate more entries. Lines connect tags that share entries. Hover over a bubble or use the arrow keys to see related tags and shared counts. Click a bubble or zoom in over it to explore the next level. Large sets split into groups by tag, type or title range. Inside a group, lines show connections between memories. Arrows point to the linked entries. Select a memory to see its details and explore its neighbors. Zoom below 50% or use the back arrow to fit the parent at 100%. **Fit graph** fits the current level. **Table** keeps the selected branch. You can search with Markdown or an `@` reference, create a memory or import a Markdown document.
+
+For a broad search, type a question in **Graph** and filter by **Memory**, **Documents**, **Plugins** or **Resources**. Use `#` for a tag. A matching skill describes how to do something. A price or inventory count still needs a current lookup.
+
+You can also share a public GitHub link to a Markdown file in chat. Tell the assistant where to save it. For example, ask it to save the complete file with its source as a personal document or remember a short procedure. A link alone requests no changes. For large files, use **Import Markdown**.
+
+To reuse a public skill across the instance, ask the assistant to review the instructions, create a skill and add it to a package. Check the proposed changes before approving them. Creating the package leaves it detached until you choose where to use it.
+
+**Import Markdown** accepts UTF-8 Markdown files, folders and ZIP archives. Each batch can include up to 500 Markdown files, 2 MiB per file, 16 MiB in total both before and after extraction and 1,500 document parts. Reuse the collection, visibility and paths to update your documents. An unchanged part is skipped. A shorter replacement retires its obsolete sections when the complete file is ready.
+
+By default, files omitted from a new upload remain available. Select **Sync collection and remove missing files** only when uploading the complete collection. A successful sync also withdraws missing files you previously imported in that collection and visibility.
+
+Check the preview before importing. It shows new, changed and unchanged parts and any planned withdrawals. With **AI review and tags**, check the estimated billable tokens and choose **Accept and import** to start. The estimate includes expected context and replies. Actual usage can vary with retrieved passages, additional conflict checks and retries. Unchanged parts skip AI review.
+
+Review possible conflicts against the cited source. The review can miss a conflict. To check a saved entry, choose **Check against skills with AI** in the details menu and confirm the estimate. You can close the panel while a review runs. Published documents are searchable by text while semantic indexing progresses.
+
+Open **History** to check progress, retry failed items or review conflicts. Cancelling stops pending work. Already published files remain available. **Undo import** can revert a batch while its history and prior versions are available and the affected documents have not changed. Completed import history expires after 30 days.
+
+Edit a memory in **Details**. Separate tags with a comma and remove them with ×. Use the search button or type `@` to link a memory or resource. **Retention** lets you keep the current expiry, set a duration or date, or choose **Never**. Edit Markdown in **Summary** and choose **Save**.
+
+In your own conversation, open **Sources** and select **Memory** for a response. Select a branch to read the passages provided to the model or see what it proposed and what was stored. You can also select **Memory sources** below an answer. **Provided** counts the entries sent to the model. **Loaded** counts explicit reads with content. **Used** counts entries the model reported using. It can identify up to three entries, so a response at that limit may omit others. **Your usage** shows the last 30 days for the current version.
+
+Frequently used personal preferences, aliases and procedures learned automatically may stay available longer. Automatic renewal requires at least two reported uses in different conversations and a usefulness of at least 50% in the last 30 days. Renewal can extend expiry to 180 days after use, up to a year since the last edit. Your manual retention choices take precedence.
+
+Receipts cover up to 100 recent responses with memory activity within 30 days. Deleted, expired or unavailable versions have no text preview.
+
+The Assistant can learn personal preferences and reusable procedures from a conversation. A proposed instance entry remains private until reviewed. Choose **Everyone in this instance** only for information you intend to share. For changing facts such as a customer price, save the lookup procedure and verify the current value at its source.
+
+Autonomous Agent `AGENT` memory is one text value in the **Memory** tab, limited to **20,000 tokens**. Its current text is included in the Agent instructions for every model request. The memory tools read and update the same value. Historical typed records are not automatically recalled. Historical `WORKSPACE` records do not add an automatic runtime memory scope.
 
 Keep memory compact. A larger value increases model input on every request. Store large or exact material as workspace files and retain only the durable convention or reference in memory.
 
@@ -49,7 +78,7 @@ Do not save credentials, access tokens, raw reasoning, full documents, transient
 
 ## Search and deeper recall
 
-Interactive Assistant memory retains its governed digest and deeper recall behavior. Autonomous Agent memory tools operate on the current configured text. They do not search historical typed records as an implicit second memory source. Use conversation history and workspace files when exact prior work is needed.
+Autonomous Agent memory tools operate on the current configured text. They do not search historical typed records as an implicit second memory source. Use conversation history and workspace files when exact prior work is needed.
 
 ## Agent workspaces
 

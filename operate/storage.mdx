@@ -120,6 +120,14 @@ Upload-session expiry and file retention are separate:
 
 An expired file becomes unavailable and is archived with `TTL_EXPIRED` before later cleanup. Manual archive is recoverable while the entry remains archived; permanent delete is a distinct, destructive operation. Use optimistic `version` checks for update, move, archive, restore, delete, and replacement flows.
 
+Set an empty-folder retention duration in folder details. The clock runs while the folder has no entries or active uploads. On expiry the folder moves to the archive. File and folder descriptions accept Markdown with a preview in their details.
+
+## Remove files and folders
+
+Select entries and choose **Remove** to review them in one place. Archive moves the active selection to recoverable storage. In Files and Private Storage, **Permanently delete** removes a single file from Storage immediately and cleans up its backing objects in the background. Folder and multi-entry removals run as tracked Operations. Entries become unavailable for new downloads and previews when the removal is accepted. Previously issued download links retain their original expiry, subject to when the backing object is removed.
+
+Open **View operation** to follow removal or retry failed targets. Storage provider retention and holds can affect physical removal. [Track Platform Operations](/operate/jobs#track-platform-operations).
+
 ## Compute policy
 
 `computeStats` controls when Storage builds reusable text or structured-file indexes:

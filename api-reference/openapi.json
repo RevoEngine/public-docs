@@ -8482,6 +8482,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "expectedPreviewVersion",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Version of the validated preview. The server rejects the commit if that version has changed."
           }
         ],
         "responses": {
@@ -10481,6 +10491,16 @@
               "default": true,
               "type": "boolean"
             }
+          },
+          {
+            "name": "skipNotification",
+            "required": false,
+            "in": "query",
+            "description": "Suppress the System message for export completion or failure. The export result stays in Storage.",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -10937,6 +10957,227 @@
         "tags": [
           "Databases"
         ]
+      }
+    },
+    "/api/v1/operations": {
+      "get": {
+        "operationId": "PlatformOperationsController_list",
+        "parameters": [
+          {
+            "name": "jsonPreview",
+            "required": false,
+            "in": "query",
+            "description": "Return bounded JSON previews for grid presentation. Full values remain available through normal reads.",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "jsonPreviewBytes",
+            "required": false,
+            "in": "query",
+            "description": "JSON preview budget per cell; the server also applies a page budget.",
+            "schema": {
+              "minimum": 256,
+              "maximum": 65536,
+              "example": 2048,
+              "type": "number"
+            }
+          },
+          {
+            "name": "jsonPreviewHash",
+            "required": false,
+            "in": "query",
+            "description": "Read one complete JSON cell only if its preview fingerprint still matches. Requires take:1 and exactly one selected JSON column.",
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of rows to skip before pagination starts. Parsed from a query-string integer.",
+            "schema": {
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of rows to return. Parsed from a query-string integer. Most list endpoints default to 100 when omitted.",
+            "schema": {
+              "minimum": 0,
+              "maximum": 10000,
+              "example": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "count",
+            "required": false,
+            "in": "query",
+            "description": "Include the total count in the response envelope only when explicitly true. Omitted or false skips the count query.",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "description": "Filter tree as a JSON string or bracket-style query object. Supports and/or/not groups and field predicates with ops such as eq, ne, gt, gte, lt, lte, like, notLike, ilike, notILike, in, notIn, any, isNull, isNotNull, between, contains, containedBy, arrayHas, arrayHasAny, arrayHasAll, arrayContainedBy, jsonArrayHas, jsonArrayHasAny, jsonArrayHasAll, startsWith, endsWith, true, and false. Field names are allowed logical fields; relation fields use dot paths such as groups.groupId when exposed by the endpoint.",
+            "schema": {
+              "example": "{\"and\":[{\"field\":\"name\",\"op\":\"ilike\",\"value\":\"Ops\"},{\"field\":\"deletedAt\",\"op\":\"isNull\"}]}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Sort definition as a JSON string, indexed array query object, array, or legacy CSV. JSON object values should be ASC or DESC. CSV supports descending fields with a leading dash, for example name,-lastUpdateAt.",
+            "schema": {
+              "example": "{\"name\":\"ASC\",\"lastUpdateAt\":\"DESC\"}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "distinct",
+            "required": false,
+            "in": "query",
+            "description": "Optional DISTINCT ON logical fields as a JSON array string, indexed array query object, array, or legacy CSV. Selected distinct fields are included in the projection.",
+            "schema": {
+              "example": "category,global",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "required": false,
+            "in": "query",
+            "description": "Optional field projection as a JSON array string, indexed array query object, array, or legacy CSV. String fields must be allowlisted logical fields. Advanced select items may use field, fn, raw, cast, coalesce, or case expressions when the endpoint enables dynamic projection.",
+            "schema": {
+              "example": "[\"databaseId\",\"name\",{\"fn\":\"COUNT\",\"args\":[\"users.userId\"],\"as\":\"userCount\",\"filterType\":\"number\"}]",
+              "type": "string"
+            }
+          },
+          {
+            "name": "joins",
+            "required": false,
+            "in": "query",
+            "description": "Optional join definitions as a JSON string or bracket-style query object. This is only honored by endpoints that explicitly enable dynamic joins, such as dynamic database data reads. Each join has table, alias, type (left or inner), and an on condition.",
+            "schema": {
+              "example": "[{\"table\":\"groups_users\",\"alias\":\"gu\",\"type\":\"left\",\"on\":{\"left\":\"gu.groupsGroupId\",\"op\":\"=\",\"right\":\"g.groupId\"}}]",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "description": "Optional groupBy logical fields as a JSON array string, indexed array query object, array, or legacy CSV. Only honored when the endpoint enables dynamic grouping or already has grouped defaults.",
+            "schema": {
+              "example": "[\"category\",\"global\"]",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cast",
+            "required": false,
+            "in": "query",
+            "description": "Optional cast mapping as a JSON string or bracket-style query object. Keys are selected aliases or logical fields; values are database definition types such as TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP, TIMESTAMPTZ, JSON, JSONB, or UUID where supported.",
+            "schema": {
+              "example": "{\"userCount\":\"INTEGER\"}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "with",
+            "required": false,
+            "in": "query",
+            "description": "Optional CTE definitions as a JSON string or bracket-style query object. Only honored by endpoints that explicitly enable dynamic CTEs.",
+            "schema": {
+              "example": "[{\"name\":\"active_groups\",\"query\":{\"from\":{\"table\":\"groups\",\"alias\":\"g\",\"definition\":[]}}}]",
+              "type": "string"
+            }
+          },
+          {
+            "name": "debug",
+            "required": false,
+            "in": "query",
+            "description": "Return only the complete estimated read plan without fetching records. count:true adds the count plan. Unsupported data sources reject diagnostic requests without executing the read.",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "family",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "all",
+                "database",
+                "storage"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List accessible platform operations.",
+        "tags": [
+          "Platform Operations"
+        ],
+        "description": "List accessible platform operations. Operation details are scoped to the requester or the caller’s authority over the target resource."
+      }
+    },
+    "/api/v1/operations/{jobId}": {
+      "get": {
+        "operationId": "PlatformOperationsController_get",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an accessible platform operation and its current status.",
+        "tags": [
+          "Platform Operations"
+        ],
+        "description": "Get an accessible platform operation and its current status. Operation details are scoped to the requester or the caller’s authority over the target resource."
       }
     },
     "/api/v1/config/logs": {
@@ -11895,11 +12136,11 @@
             "bearer": []
           }
         ],
-        "summary": "Get current administrator job failure notification opt-in for this instance.",
+        "summary": "Get the current administrator’s unattended Job failure notification opt-in.",
         "tags": [
           "Preferences"
         ],
-        "description": "Get current administrator job failure notification opt-in for this instance. The request is scoped to preferences accessible to the authenticated caller."
+        "description": "Get the current administrator’s unattended Job failure notification opt-in. The request is scoped to preferences accessible to the authenticated caller."
       },
       "put": {
         "operationId": "PreferencesController_setJobNotifications",
@@ -11931,11 +12172,188 @@
             "bearer": []
           }
         ],
-        "summary": "Set current administrator job failure notification opt-in for this instance.",
+        "summary": "Set the current administrator’s unattended Job failure notification channels.",
         "tags": [
           "Preferences"
         ],
-        "description": "Set current administrator job failure notification opt-in for this instance. The request is scoped to preferences accessible to the authenticated caller."
+        "description": "Set the current administrator’s unattended Job failure notification channels. The request is scoped to preferences accessible to the authenticated caller."
+      }
+    },
+    "/api/v1/preferences/manual-job-notifications": {
+      "get": {
+        "operationId": "PreferencesController_getManualJobNotifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the current user’s opt-in for failures of Jobs they start or retry.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "Get the current user’s opt-in for failures of Jobs they start or retry. The request is scoped to preferences accessible to the authenticated caller."
+      },
+      "put": {
+        "operationId": "PreferencesController_setManualJobNotifications",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set notification channels for failures of Jobs the current user starts or retries.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "Set notification channels for failures of Jobs the current user starts or retries. The request is scoped to preferences accessible to the authenticated caller."
+      }
+    },
+    "/api/v1/preferences/other-manual-job-notifications": {
+      "get": {
+        "operationId": "PreferencesController_getOtherManualJobNotifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an administrator’s opt-in for failures of Jobs other people start.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "Get an administrator’s opt-in for failures of Jobs other people start. The request is scoped to preferences accessible to the authenticated caller."
+      },
+      "put": {
+        "operationId": "PreferencesController_setOtherManualJobNotifications",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set an administrator’s notification channels for failures of Jobs other people start.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "Set an administrator’s notification channels for failures of Jobs other people start. The request is scoped to preferences accessible to the authenticated caller."
+      }
+    },
+    "/api/v1/preferences/inline-code-job-notifications": {
+      "get": {
+        "deprecated": true,
+        "operationId": "PreferencesController_getInlineCodeJobNotifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobNotificationPreferenceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read manual Job notification settings from an older client.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "Read manual Job notification settings from an older client. The request is scoped to preferences accessible to the authenticated caller."
+      },
+      "put": {
+        "deprecated": true,
+        "operationId": "PreferencesController_setInlineCodeJobNotifications",
+        "parameters": [],
+        "responses": {
+          "410": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The inline-only setting moved to manual Job notification settings.",
+        "tags": [
+          "Preferences"
+        ],
+        "description": "The inline-only setting moved to manual Job notification settings. The request is scoped to preferences accessible to the authenticated caller."
       }
     },
     "/api/v1/preferences/quota-notifications": {
@@ -14252,6 +14670,7 @@
         "description": "Rename or update storage entry. The request enforces Storage access, workspace ownership, and entry lifecycle state."
       },
       "delete": {
+        "deprecated": true,
         "operationId": "StorageController_deleteEntry",
         "parameters": [
           {
@@ -14276,6 +14695,16 @@
         "responses": {
           "200": {
             "description": "OK."
+          },
+          "202": {
+            "description": "Storage removal scheduled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePurgeAcceptedDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14283,11 +14712,11 @@
             "bearer": []
           }
         ],
-        "summary": "Permanently delete storage entry.",
+        "summary": "Permanently remove an archived storage entry.",
         "tags": [
           "Storage"
         ],
-        "description": "Permanently delete storage entry. The request enforces Storage access, workspace ownership, and entry lifecycle state."
+        "description": "Permanently remove an archived storage entry. The request enforces Storage access, workspace ownership, and entry lifecycle state."
       }
     },
     "/api/v1/storage/folders": {
@@ -14789,6 +15218,118 @@
         "description": "Abort upload session. The request enforces Storage access, workspace ownership, and entry lifecycle state."
       }
     },
+    "/api/v1/storage/purge/preview": {
+      "post": {
+        "operationId": "StorageController_previewPurge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkStorageEntriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview the scope of permanent Storage removal.",
+        "tags": [
+          "Storage"
+        ],
+        "x-revo-safety-tier": "read",
+        "description": "Preview the scope of permanent Storage removal. The request enforces Storage access, workspace ownership, and entry lifecycle state."
+      }
+    },
+    "/api/v1/storage/purge": {
+      "post": {
+        "operationId": "StorageController_purgeEntries",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoragePurgeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One file removed. Provider cleanup is durable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageFileRemovalReceiptDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Storage removal scheduled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePurgeAcceptedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Queue permanent removal of selected Files and Private Storage trees.",
+        "tags": [
+          "Storage"
+        ],
+        "x-revo-safety-tier": "destructive",
+        "description": "Queue permanent removal of selected Files and Private Storage trees. The request enforces Storage access, workspace ownership, and entry lifecycle state."
+      }
+    },
+    "/api/v1/storage/purge/{jobId}/retry": {
+      "post": {
+        "operationId": "StorageController_retryPurge",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retry the remaining targets of a failed Storage purge.",
+        "tags": [
+          "Storage"
+        ],
+        "x-revo-safety-tier": "destructive",
+        "description": "Retry the remaining targets of a failed Storage purge. The request enforces Storage access, workspace ownership, and entry lifecycle state."
+      }
+    },
     "/api/v1/storage/bulk/archive": {
       "put": {
         "operationId": "StorageController_archiveEntries",
@@ -14823,6 +15364,7 @@
     },
     "/api/v1/storage/bulk": {
       "delete": {
+        "deprecated": true,
         "operationId": "StorageController_deleteEntries",
         "parameters": [],
         "requestBody": {
@@ -14838,6 +15380,16 @@
         "responses": {
           "200": {
             "description": "Archived entries permanently deleted."
+          },
+          "202": {
+            "description": "Storage removal scheduled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePurgeAcceptedDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14845,11 +15397,11 @@
             "bearer": []
           }
         ],
-        "summary": "Permanently delete multiple archived entries and complete folder subtrees.",
+        "summary": "Permanently remove archived entries and complete folder subtrees.",
         "tags": [
           "Storage"
         ],
-        "description": "Permanently delete multiple archived entries and complete folder subtrees. The request enforces Storage access, workspace ownership, and entry lifecycle state."
+        "description": "Permanently remove archived entries and complete folder subtrees. The request enforces Storage access, workspace ownership, and entry lifecycle state."
       }
     },
     "/api/v1/storage/{storageEntryId}/move": {
@@ -23658,6 +24210,55 @@
         ]
       }
     },
+    "/api/v1/assistant/threads/{id}/background-tasks/jobs": {
+      "get": {
+        "operationId": "AssistantController_backgroundJobStatuses",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "required": true,
+            "in": "query",
+            "description": "Comma-separated Job UUIDs (1–50).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssistantBackgroundJobStatusDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read status only for inline code Jobs initiated by the owner in this conversation.",
+        "tags": [
+          "Assistant"
+        ],
+        "description": "Read status only for inline code Jobs initiated by the owner in this conversation. The request is scoped to Assistant threads and content accessible to the authenticated caller."
+      }
+    },
     "/api/v1/assistant/threads/{id}/background-tasks": {
       "get": {
         "operationId": "AssistantController_backgroundTasks",
@@ -28998,419 +29599,6 @@
         ]
       }
     },
-    "/api/v1/agents/memory/{agentMemoryId}/edit": {
-      "post": {
-        "operationId": "AgentMemoryController_editText",
-        "parameters": [
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "x-revo-mutation-review",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TextEditDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "summary": "Edit existing memory text with literal replacements and a base version.",
-        "tags": [
-          "Agent Memory"
-        ],
-        "description": "Edit existing memory text with literal replacements and a base version. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/memory": {
-      "get": {
-        "description": "Returns durable agent runtime memory across memory spaces using QueryDTO filtering, sorting, projection, pagination, and count options.",
-        "operationId": "AgentMemoryController_listMemory",
-        "parameters": [
-          {
-            "name": "jsonPreview",
-            "required": false,
-            "in": "query",
-            "description": "Return bounded JSON previews for grid presentation. Full values remain available through normal reads.",
-            "schema": {
-              "example": true,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "jsonPreviewBytes",
-            "required": false,
-            "in": "query",
-            "description": "JSON preview budget per cell; the server also applies a page budget.",
-            "schema": {
-              "minimum": 256,
-              "maximum": 65536,
-              "example": 2048,
-              "type": "number"
-            }
-          },
-          {
-            "name": "jsonPreviewHash",
-            "required": false,
-            "in": "query",
-            "description": "Read one complete JSON cell only if its preview fingerprint still matches. Requires take:1 and exactly one selected JSON column.",
-            "schema": {
-              "pattern": "^[a-f0-9]{64}$",
-              "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "type": "string"
-            }
-          },
-          {
-            "name": "skip",
-            "required": false,
-            "in": "query",
-            "description": "Number of rows to skip before pagination starts. Parsed from a query-string integer.",
-            "schema": {
-              "minimum": 0,
-              "example": 0,
-              "type": "number"
-            }
-          },
-          {
-            "name": "take",
-            "required": false,
-            "in": "query",
-            "description": "Maximum number of rows to return. Parsed from a query-string integer. Most list endpoints default to 100 when omitted.",
-            "schema": {
-              "minimum": 0,
-              "maximum": 10000,
-              "example": 100,
-              "type": "number"
-            }
-          },
-          {
-            "name": "count",
-            "required": false,
-            "in": "query",
-            "description": "Include the total count in the response envelope only when explicitly true. Omitted or false skips the count query.",
-            "schema": {
-              "example": true,
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "filter",
-            "required": false,
-            "in": "query",
-            "description": "Filter tree as a JSON string or bracket-style query object. Supports and/or/not groups and field predicates with ops such as eq, ne, gt, gte, lt, lte, like, notLike, ilike, notILike, in, notIn, any, isNull, isNotNull, between, contains, containedBy, arrayHas, arrayHasAny, arrayHasAll, arrayContainedBy, jsonArrayHas, jsonArrayHasAny, jsonArrayHasAll, startsWith, endsWith, true, and false. Field names are allowed logical fields; relation fields use dot paths such as groups.groupId when exposed by the endpoint.",
-            "schema": {
-              "example": "{\"and\":[{\"field\":\"name\",\"op\":\"ilike\",\"value\":\"Ops\"},{\"field\":\"deletedAt\",\"op\":\"isNull\"}]}",
-              "type": "string"
-            }
-          },
-          {
-            "name": "sort",
-            "required": false,
-            "in": "query",
-            "description": "Sort definition as a JSON string, indexed array query object, array, or legacy CSV. JSON object values should be ASC or DESC. CSV supports descending fields with a leading dash, for example name,-lastUpdateAt.",
-            "schema": {
-              "example": "{\"name\":\"ASC\",\"lastUpdateAt\":\"DESC\"}",
-              "type": "string"
-            }
-          },
-          {
-            "name": "distinct",
-            "required": false,
-            "in": "query",
-            "description": "Optional DISTINCT ON logical fields as a JSON array string, indexed array query object, array, or legacy CSV. Selected distinct fields are included in the projection.",
-            "schema": {
-              "example": "category,global",
-              "type": "string"
-            }
-          },
-          {
-            "name": "fields",
-            "required": false,
-            "in": "query",
-            "description": "Optional field projection as a JSON array string, indexed array query object, array, or legacy CSV. String fields must be allowlisted logical fields. Advanced select items may use field, fn, raw, cast, coalesce, or case expressions when the endpoint enables dynamic projection.",
-            "schema": {
-              "example": "[\"databaseId\",\"name\",{\"fn\":\"COUNT\",\"args\":[\"users.userId\"],\"as\":\"userCount\",\"filterType\":\"number\"}]",
-              "type": "string"
-            }
-          },
-          {
-            "name": "joins",
-            "required": false,
-            "in": "query",
-            "description": "Optional join definitions as a JSON string or bracket-style query object. This is only honored by endpoints that explicitly enable dynamic joins, such as dynamic database data reads. Each join has table, alias, type (left or inner), and an on condition.",
-            "schema": {
-              "example": "[{\"table\":\"groups_users\",\"alias\":\"gu\",\"type\":\"left\",\"on\":{\"left\":\"gu.groupsGroupId\",\"op\":\"=\",\"right\":\"g.groupId\"}}]",
-              "type": "string"
-            }
-          },
-          {
-            "name": "groupBy",
-            "required": false,
-            "in": "query",
-            "description": "Optional groupBy logical fields as a JSON array string, indexed array query object, array, or legacy CSV. Only honored when the endpoint enables dynamic grouping or already has grouped defaults.",
-            "schema": {
-              "example": "[\"category\",\"global\"]",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cast",
-            "required": false,
-            "in": "query",
-            "description": "Optional cast mapping as a JSON string or bracket-style query object. Keys are selected aliases or logical fields; values are database definition types such as TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP, TIMESTAMPTZ, JSON, JSONB, or UUID where supported.",
-            "schema": {
-              "example": "{\"userCount\":\"INTEGER\"}",
-              "type": "string"
-            }
-          },
-          {
-            "name": "with",
-            "required": false,
-            "in": "query",
-            "description": "Optional CTE definitions as a JSON string or bracket-style query object. Only honored by endpoints that explicitly enable dynamic CTEs.",
-            "schema": {
-              "example": "[{\"name\":\"active_groups\",\"query\":{\"from\":{\"table\":\"groups\",\"alias\":\"g\",\"definition\":[]}}}]",
-              "type": "string"
-            }
-          },
-          {
-            "name": "debug",
-            "required": false,
-            "in": "query",
-            "description": "Return only the complete estimated read plan without fetching records. count:true adds the count plan. Unsupported data sources reject diagnostic requests without executing the read.",
-            "schema": {
-              "example": false,
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "List agent runtime memory",
-        "tags": [
-          "Agent Memory"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "operationId": "AgentMemoryController_createMemory",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "summary": "Create Agent memory",
-        "description": "Create Agent memory. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/memory/{agentMemoryId}": {
-      "get": {
-        "operationId": "AgentMemoryController_getMemory",
-        "parameters": [
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "summary": "Get Agent memory",
-        "description": "Get Agent memory. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "operationId": "AgentMemoryController_updateMemory",
-        "parameters": [
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "summary": "Update Agent memory",
-        "description": "Update Agent memory. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "AgentMemoryController_removeMemory",
-        "parameters": [
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "summary": "Delete Agent memory",
-        "description": "Delete Agent memory. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/memory/delete": {
-      "post": {
-        "operationId": "AgentMemoryController_removeMemories",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IdDataDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "x-revo-safety-tier": "destructive",
-        "summary": "Delete multiple Agent memory entries",
-        "description": "Delete multiple Agent memory entries. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/memory/{agentMemoryId}/restore": {
-      "post": {
-        "operationId": "AgentMemoryController_restoreMemory",
-        "parameters": [
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agent Memory"
-        ],
-        "summary": "Restore Agent memory",
-        "description": "Restore Agent memory. The request enforces Agent memory roles, scope, ownership, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/v1/agents": {
       "get": {
         "operationId": "AgentController_listAgents",
@@ -31437,311 +31625,6 @@
         ]
       }
     },
-    "/api/v1/agents/{agentId}/memory": {
-      "get": {
-        "operationId": "AgentController_listMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "ownerType",
-            "required": false,
-            "in": "query",
-            "description": "Filter by memory owner type.",
-            "schema": {
-              "example": "AGENT",
-              "type": "string",
-              "enum": [
-                "USER",
-                "AGENT",
-                "WORKSPACE",
-                "INSTANCE",
-                "SHARED"
-              ]
-            }
-          },
-          {
-            "name": "ownerId",
-            "required": false,
-            "in": "query",
-            "description": "Filter by owner id for USER, AGENT, or WORKSPACE memory.",
-            "schema": {
-              "format": "uuid",
-              "example": "11111111-1111-4111-8111-111111111111",
-              "type": "string"
-            }
-          },
-          {
-            "name": "kind",
-            "required": false,
-            "in": "query",
-            "description": "Filter by one memory kind.",
-            "schema": {
-              "example": "fact",
-              "type": "string",
-              "enum": [
-                "digest",
-                "preference",
-                "fact",
-                "episode"
-              ]
-            }
-          },
-          {
-            "name": "refToken",
-            "required": false,
-            "in": "query",
-            "description": "Filter by an exact canonical Revo ref token.",
-            "schema": {
-              "maxLength": 512,
-              "example": "[COMPONENTS/11111111-1111-4111-8111-111111111111](InvoiceSync)",
-              "type": "string"
-            }
-          },
-          {
-            "name": "tag",
-            "required": false,
-            "in": "query",
-            "description": "Filter by one normalized memory tag.",
-            "schema": {
-              "maxLength": 80,
-              "example": "billing",
-              "type": "string"
-            }
-          },
-          {
-            "name": "take",
-            "required": false,
-            "in": "query",
-            "description": "Maximum number of records to return.",
-            "schema": {
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50,
-              "example": 25,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "List memory for an Agent",
-        "description": "List memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "operationId": "AgentController_createMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "Create memory for an Agent",
-        "description": "Create memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/{agentId}/memory/{agentMemoryId}": {
-      "get": {
-        "operationId": "AgentController_getMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "Get memory for an Agent",
-        "description": "Get memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "operationId": "AgentController_updateMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAgentMemoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "Update memory for an Agent",
-        "description": "Update memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "AgentController_removeMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "Delete memory for an Agent",
-        "description": "Delete memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/agents/{agentId}/memory/{agentMemoryId}/restore": {
-      "post": {
-        "operationId": "AgentController_restoreMemory",
-        "parameters": [
-          {
-            "name": "agentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "agentMemoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Agents"
-        ],
-        "summary": "Restore memory for an Agent",
-        "description": "Restore memory for an Agent. The request enforces Agent roles, ownership, workspace boundaries, and lifecycle state.",
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/v1/agents/{agentId}/inbox/{agentInboxItemId}": {
       "get": {
         "operationId": "AgentController_getInboxItem",
@@ -33362,7 +33245,7 @@
   "info": {
     "title": "RevoEngine Platform API",
     "description": "Official RevoEngine Platform API documentation.",
-    "version": "1.9.5",
+    "version": "1.9.6",
     "contact": {
       "name": "Support",
       "email": "support@revoengine.com"
@@ -33552,6 +33435,14 @@
       "externalDocs": {
         "description": "Observability guide",
         "url": "https://docs.revoengine.com/operate/observability"
+      }
+    },
+    {
+      "name": "Platform Operations",
+      "description": "History and current status of native Database and Storage operations.",
+      "externalDocs": {
+        "description": "Platform Operations guide",
+        "url": "https://docs.revoengine.com/operate/jobs#track-platform-operations"
       }
     },
     {
@@ -33816,6 +33707,88 @@
           "retentionDays"
         ]
       },
+      "ObservabilityHttpStatusFilterDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "statusCode"
+            ]
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "eq",
+              "ne",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "in",
+              "notIn",
+              "between",
+              "isNull",
+              "isNotNull"
+            ]
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 599
+                }
+              }
+            ]
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            }
+          },
+          "and": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservabilityHttpStatusFilterDto"
+            }
+          },
+          "or": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservabilityHttpStatusFilterDto"
+            }
+          },
+          "not": {
+            "description": "One condition or an array of alternatives to negate.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ObservabilityHttpStatusFilterDto"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ObservabilityHttpStatusFilterDto"
+                }
+              }
+            ]
+          }
+        }
+      },
       "ObservabilityFilterDto": {
         "type": "object",
         "properties": {
@@ -33865,6 +33838,16 @@
               ]
             }
           },
+          "aiOrigin": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "interactive",
+              "autonomous",
+              "unknown"
+            ],
+            "description": "Filter by verified AI ancestry. Unknown means retained evidence is absent."
+          },
           "resourceIds": {
             "maxItems": 32,
             "type": "array",
@@ -33887,6 +33870,45 @@
           },
           "rootExecutionId": {
             "type": "string"
+          },
+          "httpStatusMin": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "Inclusive RUN HTTP response status lower bound (Executions)."
+          },
+          "httpStatusMax": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "Inclusive RUN HTTP response status upper bound (Executions)."
+          },
+          "httpStatusExclude": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "Exclude one RUN HTTP response status (Executions)."
+          },
+          "httpStatusFilter": {
+            "description": "Grouped RUN HTTP status conditions (Executions). Maximum depth 8, 64 nodes, and 100 values per list.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ObservabilityHttpStatusFilterDto"
+              }
+            ]
+          },
+          "executionRules": {
+            "type": "object",
+            "description": "Grouped Executions conditions using statusCode, outcome, kind or aiOrigin. Supports AND, OR and NOT with at most 8 levels and 64 nodes."
+          },
+          "journeyErrors": {
+            "type": "boolean",
+            "description": "Only Executions with a correlated failed node or error-level log."
+          },
+          "journeyMessage": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Literal case-insensitive log message within the correlated journey (Executions)."
           },
           "search": {
             "type": "string",
@@ -34925,6 +34947,10 @@
           "service": {
             "type": "string"
           },
+          "jobOperationKind": {
+            "type": "string",
+            "description": "Recorded platform operation for a Processor Job, when verified against its persisted Job."
+          },
           "resourceId": {
             "type": "string",
             "nullable": true
@@ -34994,6 +35020,14 @@
           },
           "warningCount": {
             "type": "number"
+          },
+          "journeyErrorCount": {
+            "type": "number",
+            "description": "Error-level log count across the correlated execution journey in the queried data."
+          },
+          "journeyHasFailedExecution": {
+            "type": "boolean",
+            "description": "A correlated execution node has a recorded failure (Executions)."
           },
           "edgeKind": {
             "type": "string",
@@ -39102,6 +39136,10 @@
           },
           "keyMapping": {
             "type": "object"
+          },
+          "filter": {
+            "type": "object",
+            "description": "Structured filter on view output columns, before grouping target keys. Repeat the preview filter unchanged when executing the action."
           }
         },
         "required": [
@@ -39125,6 +39163,10 @@
           },
           "keyMapping": {
             "type": "object"
+          },
+          "filter": {
+            "type": "object",
+            "description": "Structured filter on view output columns, before grouping target keys. Repeat the preview filter unchanged when executing the action."
           },
           "mutationToken": {
             "type": "string"
@@ -39607,6 +39649,44 @@
           "status"
         ]
       },
+      "DatabaseImportColumnMappingDto": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "object",
+            "description": "Map source headers to target database columns. Use null to skip a source header.",
+            "additionalProperties": {
+              "type": "object",
+              "nullable": true,
+              "required": [
+                "databaseName",
+                "column"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "databaseName": {
+                  "type": "string"
+                },
+                "column": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "nullMode": {
+            "type": "string",
+            "enum": [
+              "escaped",
+              "literal",
+              "empty",
+              "nullText"
+            ]
+          }
+        },
+        "required": [
+          "columns"
+        ]
+      },
       "DatabaseImportPreviewDto": {
         "type": "object",
         "properties": {
@@ -39652,8 +39732,7 @@
             ]
           },
           "mapping": {
-            "type": "object",
-            "description": "Source column to target database and column; null skips a source column."
+            "$ref": "#/components/schemas/DatabaseImportColumnMappingDto"
           }
         },
         "required": [
@@ -39668,7 +39747,7 @@
         "type": "object",
         "properties": {
           "mapping": {
-            "type": "object"
+            "$ref": "#/components/schemas/DatabaseImportColumnMappingDto"
           }
         },
         "required": [
@@ -40683,6 +40762,11 @@
             "type": "boolean",
             "description": "Run asynchronously and return after queue admission. Set false to keep the HTTP request open until the Storage entry is finalized.",
             "default": true
+          },
+          "skipNotification": {
+            "type": "boolean",
+            "description": "Suppress the System message for export completion or failure. The export result stays in Storage.",
+            "default": false
           }
         }
       },
@@ -43660,6 +43744,16 @@
       "CreateStorageFolderDto": {
         "type": "object",
         "properties": {
+          "emptyFolderTtlSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "Archive an opted-in folder after it stays empty for this many seconds. Null disables the policy."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional Markdown description. Null clears it."
+          },
           "name": {
             "type": "string",
             "description": "Folder name."
@@ -44095,6 +44189,11 @@
             "description": "Folder path relative to the Storage root. Leading and trailing slashes are optional.",
             "example": "exports/daily",
             "maxLength": 1024
+          },
+          "emptyFolderTtlSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "Archive an opted-in folder after it stays empty for this many seconds. Null disables the policy."
           },
           "storageProviderConfigId": {
             "type": "string",
@@ -44557,9 +44656,88 @@
           "entries"
         ]
       },
+      "StoragePurgeRequestDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Entry roots to process. Folder descendants are processed eagerly.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageEntryVersionTargetDto"
+            }
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Reuse this key to recover the same submitted operation."
+          }
+        },
+        "required": [
+          "entries",
+          "idempotencyKey"
+        ]
+      },
+      "StorageFileRemovalReceiptDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "DELETED"
+            ]
+          },
+          "storageEntryId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "status",
+          "storageEntryId"
+        ]
+      },
+      "StoragePurgeAcceptedDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "refToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted",
+          "jobId",
+          "status",
+          "refToken"
+        ]
+      },
       "UpdateStorageEntryDto": {
         "type": "object",
         "properties": {
+          "emptyFolderTtlSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "Archive an opted-in folder after it stays empty for this many seconds. Null disables the policy."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional Markdown description. Null clears it."
+          },
           "retention": {
             "description": "Replacement file retention. Omit to preserve, or set null to clear expiration.",
             "nullable": true,
@@ -48488,6 +48666,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -48640,6 +48819,7 @@
               "storage",
               "skill_search",
               "skill_load",
+              "knowledge_search",
               "memory_search",
               "memory_load",
               "memory_save",
@@ -48704,6 +48884,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -48935,6 +49116,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -49010,6 +49192,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -49061,6 +49244,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -49360,6 +49544,34 @@
         },
         "required": [
           "assistantThreadId",
+          "status"
+        ]
+      },
+      "AssistantBackgroundJobStatusDto": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ERROR",
+              "CANCELLED",
+              "CREATED",
+              "SCHEDULED",
+              "DRAFT",
+              "PENDING",
+              "PROCESSING",
+              "ACTION_REQUIRED",
+              "FINISHED",
+              "EXPIRED"
+            ]
+          }
+        },
+        "required": [
+          "jobId",
           "status"
         ]
       },
@@ -49737,6 +49949,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -50023,6 +50236,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -50343,6 +50557,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -50641,6 +50856,7 @@
                 "storage",
                 "skill_search",
                 "skill_load",
+                "knowledge_search",
                 "memory_search",
                 "memory_load",
                 "memory_save",
@@ -52490,150 +52706,6 @@
         "required": [
           "summary"
         ]
-      },
-      "CreateAgentMemoryDto": {
-        "type": "object",
-        "properties": {
-          "ownerType": {
-            "type": "string",
-            "description": "Memory owner. USER is private, AGENT belongs to one agent, and WORKSPACE is bound to an attached workspace root.",
-            "enum": [
-              "USER",
-              "AGENT",
-              "WORKSPACE"
-            ],
-            "default": "AGENT",
-            "example": "AGENT"
-          },
-          "ownerId": {
-            "type": "string",
-            "description": "Owner id. Required for USER, AGENT, and WORKSPACE memory.",
-            "format": "uuid",
-            "example": "11111111-1111-4111-8111-111111111111"
-          },
-          "kind": {
-            "type": "string",
-            "description": "Durable memory kind.",
-            "enum": [
-              "digest",
-              "preference",
-              "fact",
-              "episode"
-            ],
-            "example": "digest"
-          },
-          "name": {
-            "type": "string",
-            "description": "Short stable memory name for labels and ref tokens.",
-            "example": "Billing source",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "summary": {
-            "type": "string",
-            "description": "Canonical Markdown memory digest. It is durable learned context, not transcript archival.",
-            "example": "The billing reconciliation workspace uses Stripe as the payment source of truth.",
-            "minLength": 1
-          },
-          "refTokens": {
-            "description": "Explicit additional exact source or resource tokens that support the memory. The API also extracts [REFTYPE/id](name) tokens from summary.",
-            "example": [
-              "[COMPONENTS/11111111-1111-4111-8111-111111111111](InvoiceSync)"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "tags": {
-            "description": "Compact topical tags used for recall.",
-            "example": [
-              "billing",
-              "stripe"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "name",
-          "summary"
-        ]
-      },
-      "UpdateAgentMemoryDto": {
-        "type": "object",
-        "properties": {
-          "ownerType": {
-            "type": "string",
-            "description": "Updated memory owner.",
-            "enum": [
-              "USER",
-              "AGENT",
-              "WORKSPACE"
-            ],
-            "example": "USER"
-          },
-          "ownerId": {
-            "type": "string",
-            "description": "Updated owner id. Used for USER, AGENT, and WORKSPACE memory.",
-            "format": "uuid",
-            "example": "11111111-1111-4111-8111-111111111111"
-          },
-          "kind": {
-            "type": "string",
-            "description": "Updated durable memory kind.",
-            "enum": [
-              "digest",
-              "preference",
-              "fact",
-              "episode"
-            ],
-            "example": "preference"
-          },
-          "name": {
-            "type": "string",
-            "description": "Updated short stable memory name for labels and ref tokens.",
-            "example": "Incident RCA style",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "summary": {
-            "type": "string",
-            "description": "Updated canonical memory body.",
-            "example": "Use concise incident RCAs for this workspace.",
-            "minLength": 1
-          },
-          "refTokens": {
-            "description": "Replacement explicit exact source or resource tokens. The API also extracts [REFTYPE/id](name) tokens from the current summary.",
-            "example": [
-              "[COMPONENTS/77777777-7777-4777-8777-777777777777](BillingSync)"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "tags": {
-            "description": "Replacement topical tags.",
-            "example": [
-              "billing",
-              "stripe"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "version": {
-            "type": "number",
-            "description": "Optimistic locking version.",
-            "example": 6,
-            "minimum": 0
-          }
-        }
       },
       "AgentDefinitionDto": {
         "type": "object",

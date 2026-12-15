@@ -13,8 +13,7 @@ Finalizes a chunked or incremental upload session and materializes the
 Storage entry. Managed direct uploads finalize automatically and should be
 observed with `getUploadSession()` instead of calling this method.
 
-Notes:
-- Unavailable with `readOnly: true` (throws an error).
+Throws if `readOnly: true`.
 
 ### Overloads
 

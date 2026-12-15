@@ -709,6 +709,7 @@
                       "low-code/reference/api/triggerJob",
                       "low-code/reference/api/triggerJobs",
                       "low-code/reference/api/triggerWebhook",
+                      "low-code/reference/api/triggerWebhooks",
                       "low-code/reference/api/cancelJobs",
                       "low-code/reference/api/retryJobs",
                       "low-code/reference/api/deleteJobs",
@@ -766,6 +767,7 @@
                     "pages": [
                       "low-code/reference/storage/createUploadSession",
                       "low-code/reference/storage/extendUploadSession",
+                      "low-code/reference/storage/getUploadProgress",
                       "low-code/reference/storage/getUploadSession",
                       "low-code/reference/storage/uploadPart",
                       "low-code/reference/storage/finalizeUploadSession",
@@ -981,6 +983,7 @@
               {
                 "group": "1.9.x",
                 "pages": [
+                  "changelog/1.9.6",
                   "changelog/1.9.5",
                   "changelog/1.9.4",
                   "changelog/1.9.3",

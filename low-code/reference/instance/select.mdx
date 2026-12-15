@@ -9,17 +9,17 @@ icon: code
 
 ## `instance.select()`
 
-Reads from an access-controlled instance resource, application table/view, or earlier CTE.
-Each source accepts an optional alias. The default field qualifier is its declared name.
-For joins, qualify field names. A qualified string such as 'Jobs.status' returns 'Jobs_status'.
-Use a field projection with as when you want a different result key. Alias repeated sources.
-Joins and ordered CTEs require source access for the caller and executor.
-Returns data, results, next, and total when count is true. take defaults to 100 for relational queries.
-
-Jobs queried directly retain the history projection and Vault masking. Joining Jobs uses metadata only.
-Keys and SecretsData require from.options.id. WebhookAttempts requires from.options.webhookId
-(take up to 200). JobTriggers requires from.options.jobId (take up to 100) and exposes redacted.
-These four resources and Logs are standalone reads.
+Reads the current instance's operational logs with INSTANCE_ADMIN access for caller and executor.
+Select narrow fields and a bounded time range. Filter by service, event, numeric HTTP status,
+identified userId, request path, execution or operation ID, and other listed fields.
+A nonempty userId identifies an actor but does not prove a separate request.authorized event.
+Use eq/in, ranges, and/or/not, null checks and text matching such as ilike for text fields.
+Use a scalar path on args to filter structured values, for example path:['details','http','response','status'],
+unpackJsonAt:[0], filterType:'number'. Only explicitly selecting args returns a bounded redacted
+preview and limits take to 100. Payloads and credential fields are unnecessary for normal request tables.
+Use from.options.explain:true to return scan only, without retrieving rows. The default and hard
+maximumBytesBilled is 5 GiB per call; set a lower integer cap where useful. A small page does not cap
+bytes scanned. Use narrower time windows on a budget error, and count:true for a separate count-only read.
 
 ### Overloads
 
@@ -32,7 +32,9 @@ static select(query: APIInstanceBoundQuery<'WebhookAttempts', { webhookId: strin
 
 static select(query: APIInstanceBoundQuery<APIInstanceMetadataResource, { id: string }>): Promise<APIInstanceQueryResult>;
 
-static select(query: APIInstanceBasicQuery & { from: APIInstanceResourceSource<'Logs'> & { alias?: never } }): Promise<APIInstanceQueryResult>;
+static select(query: APIInstanceLogsQuery & { from: { options: { explain: true } } }): Promise<APIInstanceLogsResult & { scan: APIInstanceLogScanEstimate }>;
+
+static select(query: APIInstanceLogsQuery): Promise<APIInstanceLogsResult>;
 
 static select(query: APIInstanceRelationalQuery): Promise<APIInstanceQueryResult>;
 ```
@@ -40,16 +42,19 @@ static select(query: APIInstanceRelationalQuery): Promise<APIInstanceQueryResult
 
 ```ts
 const page = await instance.select({
-  from: { database: 'integration_sftp' },
-  joins: [{
-    from: { resource: 'Jobs' }, type: 'left',
-    on: { left: 'integration_sftp.jobId', right: 'Jobs.jobId' },
-  }],
-  fields: ['integration_sftp.fileName', 'Jobs.status'],
-  filter: { field: 'integration_sftp.timestamp', op: 'gte', value: '2026-11-30T17:00:00Z' },
-  sort: ['-integration_sftp.timestamp', 'integration_sftp.storageEntryId'],
+  from: { resource: 'Logs' },
+  fields: ['logId', 'time', 'status', 'requestMethod', 'requestPath', 'duration', 'error'],
+  filter: { and: [
+    { field: 'service', op: 'eq', value: 'RUN' },
+    { field: 'event', op: 'eq', value: 'request.end' },
+    { field: 'status', op: 'gte', value: 400 },
+    { field: 'status', op: 'ne', value: 404 },
+    { field: 'userId', op: 'isNotNull' },
+    { field: 'userId', op: 'ne', value: '' },
+    { field: 'time', op: 'gte', value: new Date(Date.now() - 3_600_000).toISOString() },
+    { field: 'time', op: 'lt', value: new Date().toISOString() },
+  ] },
   take: 100,
-  count: true,
 });
 ```
 

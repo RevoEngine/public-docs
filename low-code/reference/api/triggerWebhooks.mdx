@@ -1,0 +1,20 @@
+---
+title: api.triggerWebhooks()
+sidebarTitle: triggerWebhooks()
+description: Public low-code contract, signatures and examples for api.triggerWebhooks.
+icon: code
+---
+
+<span id="api-triggerWebhooks" aria-hidden="true"></span>
+
+## `api.triggerWebhooks()`
+
+Atomically stage a non-empty array of webhooks. Transfer and writes are batched internally. IDs are returned in input order after commit. Each webhook is limited to 1 MiB.
+
+### Signature
+
+```ts
+static triggerWebhooks(items: { webhook: WebhookInput & { idempotencyKey?: string }; options?: AutomationScheduleOptions }[]): Promise<string[]>;
+```
+
+See [all api methods](/low-code/reference/api) or [runtime basics](/low-code/overview).

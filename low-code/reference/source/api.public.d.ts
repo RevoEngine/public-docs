@@ -91,7 +91,8 @@ declare class instance {
      * Jobs queried directly retain the history projection and Vault masking. Joining Jobs uses metadata only.
      * Keys and SecretsData require from.options.id. WebhookAttempts requires from.options.webhookId
      * (take up to 200). JobTriggers requires from.options.jobId (take up to 100) and exposes redacted.
-     * These four resources and Logs are standalone reads.
+     * These four resources and Logs are standalone reads. Logs supports request.end, numeric HTTP status,
+     * actor, request and operation filters, explicit args previews and a read-only scan estimate in from.options.explain.
      *
      * @example
      * const page = await instance.select({
@@ -115,7 +116,39 @@ declare class instance {
 
   static select(query: APIInstanceBoundQuery<APIInstanceMetadataResource, { id: string }>): Promise<APIInstanceQueryResult>;
 
-  static select(query: APIInstanceBasicQuery & { from: APIInstanceResourceSource<'Logs'> & { alias?: never } }): Promise<APIInstanceQueryResult>;
+  /**
+     * Reads the current instance's operational logs with INSTANCE_ADMIN access for caller and executor.
+     * Select narrow fields and a bounded time range. Filter by service, event, numeric HTTP status,
+     * identified userId, request path, execution or operation ID, and other listed fields.
+     * A nonempty userId identifies an actor but does not prove a separate request.authorized event.
+     * Use eq/in, ranges, and/or/not, null checks and text matching such as ilike for text fields.
+     * Use a scalar path on args to filter structured values, for example path:['details','http','response','status'],
+     * unpackJsonAt:[0], filterType:'number'. Only explicitly selecting args returns a bounded redacted
+     * preview and limits take to 100. Payloads and credential fields are unnecessary for normal request tables.
+     * Use from.options.explain:true to return scan only, without retrieving rows. The default and hard
+     * maximumBytesBilled is 5 GiB per call; set a lower integer cap where useful. A small page does not cap
+     * bytes scanned. Use narrower time windows on a budget error, and count:true for a separate count-only read.
+     *
+     * @example
+     * const page = await instance.select({
+     *   from: { resource: 'Logs' },
+     *   fields: ['logId', 'time', 'status', 'requestMethod', 'requestPath', 'duration', 'error'],
+     *   filter: { and: [
+     *     { field: 'service', op: 'eq', value: 'RUN' },
+     *     { field: 'event', op: 'eq', value: 'request.end' },
+     *     { field: 'status', op: 'gte', value: 400 },
+     *     { field: 'status', op: 'ne', value: 404 },
+     *     { field: 'userId', op: 'isNotNull' },
+     *     { field: 'userId', op: 'ne', value: '' },
+     *     { field: 'time', op: 'gte', value: new Date(Date.now() - 3_600_000).toISOString() },
+     *     { field: 'time', op: 'lt', value: new Date().toISOString() },
+     *   ] },
+     *   take: 100,
+     * });
+     */
+  static select(query: APIInstanceLogsQuery & { from: { options: { explain: true } } }): Promise<APIInstanceLogsResult & { scan: APIInstanceLogScanEstimate }>;
+
+  static select(query: APIInstanceLogsQuery): Promise<APIInstanceLogsResult>;
 
   static select(query: APIInstanceRelationalQuery): Promise<APIInstanceQueryResult>;
 
@@ -870,7 +903,7 @@ declare class api {
 
   /**
      * Reads data from platform-managed sources using legacy query syntax.
-     * @deprecatedInMonaco For new code use instance.select with structured filters. Verify fields and both execution identities before migrating existing calls.
+     * @deprecatedInMonaco For new code use instance.select with structured filters, including from: { resource: 'Logs' } for runtime logs. Verify both execution identities before migrating existing calls.
      */
   static getInstanceData(
       dataSource:
@@ -1287,6 +1320,9 @@ declare class api {
       options?: AutomationScheduleOptions,
     ): Promise<string>;
 
+  /** Atomically stage a non-empty array of webhooks. Transfer and writes are batched internally. IDs are returned in input order after commit. Each webhook is limited to 1 MiB. */
+  static triggerWebhooks(items: { webhook: WebhookInput & { idempotencyKey?: string }; options?: AutomationScheduleOptions }[]): Promise<string[]>;
+
   /** Cancel by jobIds OR a non-empty platform filter. Unavailable with `readOnly: true` (throws an error).
      * Returns a durable operation over frozen IDs; counters describe requests processed, not downstream completion.
      * Example:
@@ -1492,12 +1528,8 @@ declare class storage {
   static explore(namespace: string, query?: StorageExploreRequest): Promise<StorageExploreResult>;
 
   /**
-     * Resolves an exact active folder path relative to the default `explorer` root.
-     *
-     * Notes:
-     * - Matching is case-insensitive and follows each parent/name segment; this is not a broad term search.
-     * - Leading and trailing slashes are optional.
-     * - Missing, archived, deleted, or inaccessible paths fail without creating folders.
+     * Matches each active folder segment case-insensitively from the `explorer` root by default.
+     * Outer slashes are optional. Missing, inaccessible or inactive segments fail without writes.
      *
      * Example:
      * const folder = await storage.resolveFolderPath('exports/daily');
@@ -1507,12 +1539,7 @@ declare class storage {
   static resolveFolderPath(path: string, namespace: string): Promise<StorageEntryView>;
 
   /**
-     * Resolves a folder path and idempotently creates any missing segments.
-     *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
-     * - Existing folders are never mutated.
-     * - ACL options apply to every newly created segment.
+     * Ensures a folder path. ACL options apply only to new segments. Throws if `readOnly: true`.
      *
      * Example:
      * const folder = await storage.ensureFolderPath('exports/daily', {
@@ -1531,8 +1558,7 @@ declare class storage {
     ): Promise<StorageEntryView>;
 
   /**
-     * Returns metadata for a file entry. Without an explicit namespace the entry
-     * is resolved by its globally unique id, matching the REST Storage API.
+     * Reads file metadata by globally unique entry ID or explicit namespace.
      *
      * Example:
      * const file = await storage.getFile(storageEntryId);
@@ -1661,8 +1687,7 @@ declare class storage {
   /**
      * Creates a folder in the default `explorer` namespace.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const folder = await storage.createFolder({ name: 'Exports' });
@@ -1676,8 +1701,7 @@ declare class storage {
      * Omit `prepareForRead` for gzip-only writes. `'sync'` waits for a temporary indexed RAW copy, and `'async'` queues it.
      * Prepared copies expire after up to 24 hours and inherit access from the archive.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const file = await storage.putObject({
@@ -1722,7 +1746,7 @@ declare class storage {
      * - For caller Private: `storage.createUploadSession('private', input)`.
      *   Keep rows in execution; use complete `getFileData` headers.
      *   Return only finalized entry and readback verification.
-     * - Unavailable with `readOnly: true` (throws an error).
+     * - Throws if `readOnly: true`.
      * - A durable session reserves name/destination and records upload policy,
      *   ACL, retention, schema, and progress. Its readable Storage entry exists
      *   only at `FINALIZED`.
@@ -1825,7 +1849,7 @@ declare class storage {
      * Extends the TTL for an active upload session.
      *
      * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * - Throws if `readOnly: true`.
      * - uploadPart renews the durable session lease automatically; call this only across idle gaps.
      *
      * Example:
@@ -1841,11 +1865,17 @@ declare class storage {
     ): Promise<StorageUploadSession>;
 
   /**
-     * Returns the current upload session state together with uploaded part manifests.
+     * Reads live XLSX indexing progress for an authorized direct upload session.
+     * Counters and ETA describe the current stage. Unknown totals, percentages and estimates are null.
+     * Returns null when no fresh snapshot exists. Use getUploadSession for durable completion.
      *
-     * Notes:
-     * - Available with `readOnly: true` because it only reads session state.
-     * - Multipart sessions expose uploaded parts with computed byte ranges.
+     * Example:
+     * const progress = await storage.getUploadProgress(storageUploadSessionId);
+     */
+  static getUploadProgress(storageUploadSessionId: string): Promise<StorageUploadProgress | null>;
+
+  /**
+     * Reads session state and uploaded multipart byte ranges. Supports read-only execution.
      *
      * Example:
      * const state = await storage.getUploadSession(storageUploadSessionId);
@@ -1863,7 +1893,7 @@ declare class storage {
      * Uploads one part into an active multipart upload session.
      *
      * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * - Throws if `readOnly: true`.
      * - Renews the durable session lease before processing and after committing the part.
      * - Accepted part manifests remain durable across worker restarts.
      *
@@ -1903,8 +1933,7 @@ declare class storage {
      * Storage entry. Managed direct uploads finalize automatically and should be
      * observed with `getUploadSession()` instead of calling this method.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const result = await storage.finalizeUploadSession(storageUploadSessionId);
@@ -1923,8 +1952,7 @@ declare class storage {
   /**
      * Cancels an active upload session.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * await storage.abortUploadSession(storageUploadSessionId);
@@ -1941,8 +1969,7 @@ declare class storage {
   /**
      * Updates mutable storage entry fields such as name, metadata, or ACLs.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const entry = await storage.updateEntry(storageEntryId, {
@@ -1964,8 +1991,7 @@ declare class storage {
   /**
      * Moves an entry to another folder or registered Storage root.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const entry = await storage.moveEntry(storageEntryId, {
@@ -1987,8 +2013,7 @@ declare class storage {
   /**
      * Archives an entry without deleting its backing object.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const entry = await storage.archiveEntry(storageEntryId, { version: currentVersion });
@@ -2007,8 +2032,7 @@ declare class storage {
   /**
      * Restores an archived storage entry. Permanently deleted entries cannot be restored.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const entry = await storage.restoreEntry(storageEntryId, { version: currentVersion });
@@ -2028,8 +2052,7 @@ declare class storage {
      * Permanently deletes an archived storage entry and its backing objects.
      * Use archiveEntry for reversible removal and restoreEntry to undo an archive.
      *
-     * Notes:
-     * - Unavailable with `readOnly: true` (throws an error).
+     * Throws if `readOnly: true`.
      *
      * Example:
      * const entry = await storage.deleteEntry(storageEntryId, { version: currentVersion });
@@ -2046,10 +2069,8 @@ declare class storage {
     ): Promise<StorageEntryView>;
 
   /**
-     * Generates a signed download URL for a storage file. Without an explicit
-     * namespace the entry is resolved by its globally unique id, matching REST.
-     * Optional ttlSeconds accepts integer seconds from 1 to 604800 (seven days).
-     * Omit it to retain the configured default; file retention can shorten the TTL.
+     * Signs a download URL. Optional ttlSeconds is 1–604800 in whole seconds.
+     * Omission uses the configured default. File retention can shorten the TTL.
      *
      * Example:
      * const download = await storage.getDownload(storageEntryId, false, 604800);

@@ -99,6 +99,18 @@ if (state.session.status === 'FINALIZED') {
 return { status: state.session.status };
 ```
 
+For managed direct XLSX uploads with synchronous indexing, use [storage.getUploadProgress()](/low-code/reference/storage/getUploadProgress) to show progress while the workbook is being prepared. The caller must have access to the upload session.
+
+```ts
+const progress = await storage.getUploadProgress(storageUploadSessionId);
+if (progress) {
+  const { stage, indexedRows, percent, estimatedRemainingMs } = progress;
+  return { stage, indexedRows, percent, estimatedRemainingMs };
+}
+```
+
+The stage changes from `INDEX_XLSX_METADATA` to `INDEX_XLSX_ROWS`. Byte counters (`processedBytes` and `totalBytes`), percentage and estimated remaining time refer to that stage. If the total is unknown, show the indexed row count and allow a missing estimate. A null result means no fresh progress is available. Keep checking the session for completion.
+
 The upload response and the session state prove different things:
 
 - successful `fetch()` means the temporary target accepted the transfer;

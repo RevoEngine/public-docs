@@ -1,0 +1,51 @@
+---
+title: "1.9.6 — Searchable Memory and clearer import progress"
+sidebarTitle: "1.9.6"
+icon: "tag"
+description: "15 December 2026"
+---
+
+Keep reusable instructions in one place, see which sources helped shape an answer and follow a spreadsheet from upload through indexing.
+
+## Highlights
+
+- Explore personal and shared knowledge in **Memory** using a graph or a searchable table.
+- Preview a Markdown folder or ZIP and check estimated billable tokens before starting optional AI review.
+- Inspect the memories supplied, opened and saved during a conversation.
+- Track worksheet indexing in Database Operations and read live upload progress in low-code applications.
+- Choose separate Job failure notifications for your own work, observed Jobs and automation.
+
+## In detail
+
+## Keep personal preferences separate from shared knowledge
+
+Open [AI Agents → Memory](/ai/memory-and-workspaces). Select a tag on the graph to explore related entries or switch to **Table** to filter the same selection. You can edit a summary, connect related resources and choose how long to keep an entry. Use personal visibility for your preferred answer format. Share a procedure with the instance when it applies to everyone.
+
+In a conversation, open **Sources** to see which memories reached the Assistant, which it opened and which it saved. A supplied memory may not have influenced the answer. The Assistant can identify up to three memories it used in a reply.
+
+## Review a collection before importing it
+
+Choose [Markdown files](/ai/memory-and-workspaces), a folder or a ZIP archive. The preview separates new, changed and unchanged parts. If you enable **AI review and tags**, check the estimate in billable tokens before choosing **Accept and import**. The final count can vary with the passages reviewed and any retries. You can close the panel and return to check publication and indexing separately.
+
+Keep the same collection, visibility and paths when updating a document. Unchanged parts are skipped. Use **Sync collection and remove missing files** only when submitting the complete collection. For a public skill on GitHub, specify whether you want a personal note, a document or a reusable skill in a package. Review changes before activating a skill.
+
+## Follow large spreadsheet imports
+
+Database Operations shows the current indexing stage and available row counts while preparing an XLSX file. Estimates refer to the current stage. After requesting cancellation, wait for the operation to confirm its final state before starting another import.
+
+Low-code applications can call [`storage.getUploadProgress(storageUploadSessionId)`](/operate/storage-uploads) for a current snapshot. A missing snapshot returns `null`. Check the upload session for completion before using the file.
+
+## Choose which Job failures reach you
+
+In [notification preferences](/operate/job-notifications), decide separately whether to hear about failures in Jobs you started, Jobs you observe and automated runs. For example, you can follow your own imports while leaving automated failure notifications to the team that monitors scheduled work.
+
+
+## Related guides
+
+- [Manage Memory and workspaces](/ai/memory-and-workspaces)
+- [Follow Storage uploads](/operate/storage-uploads)
+- [Monitor Jobs](/operate/jobs)
+
+## Continue through the releases
+
+[All releases](/releases/changelog) · [Earlier: 1.9.5](/changelog/1.9.5)

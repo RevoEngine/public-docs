@@ -9,12 +9,7 @@ icon: code
 
 ## `storage.ensureFolderPath()`
 
-Resolves a folder path and idempotently creates any missing segments.
-
-Notes:
-- Unavailable with `readOnly: true` (throws an error).
-- Existing folders are never mutated.
-- ACL options apply to every newly created segment.
+Ensures a folder path. ACL options apply only to new segments. Throws if `readOnly: true`.
 
 ### Overloads
 

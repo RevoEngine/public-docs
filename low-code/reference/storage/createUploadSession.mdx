@@ -15,7 +15,7 @@ Notes:
 - For caller Private: `storage.createUploadSession('private', input)`.
   Keep rows in execution; use complete `getFileData` headers.
   Return only finalized entry and readback verification.
-- Unavailable with `readOnly: true` (throws an error).
+- Throws if `readOnly: true`.
 - A durable session reserves name/destination and records upload policy,
   ACL, retention, schema, and progress. Its readable Storage entry exists
   only at `FINALIZED`.

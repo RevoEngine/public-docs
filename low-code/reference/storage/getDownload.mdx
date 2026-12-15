@@ -9,10 +9,8 @@ icon: code
 
 ## `storage.getDownload()`
 
-Generates a signed download URL for a storage file. Without an explicit
-namespace the entry is resolved by its globally unique id, matching REST.
-Optional ttlSeconds accepts integer seconds from 1 to 604800 (seven days).
-Omit it to retain the configured default; file retention can shorten the TTL.
+Signs a download URL. Optional ttlSeconds is 1–604800 in whole seconds.
+Omission uses the configured default. File retention can shorten the TTL.
 
 ### Overloads
 

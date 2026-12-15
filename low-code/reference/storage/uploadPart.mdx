@@ -12,7 +12,7 @@ icon: code
 Uploads one part into an active multipart upload session.
 
 Notes:
-- Unavailable with `readOnly: true` (throws an error).
+- Throws if `readOnly: true`.
 - Renews the durable session lease before processing and after committing the part.
 - Accepted part manifests remain durable across worker restarts.
 

@@ -48,8 +48,10 @@ test('Agent documentation separates product modes and states the current executi
 test('memory documentation separates Assistant digests from one configured Agent memory text', () => {
   const memory = read('ai/memory-and-workspaces.mdx');
 
-  for (const scope of ['`USER`', '`AGENT`', '`WORKSPACE`']) assert.ok(memory.includes(scope));
+  for (const scope of ['`USER`', '`INSTANCE`', '`AGENT`', '`WORKSPACE`']) assert.ok(memory.includes(scope));
   assert.doesNotMatch(memory, /\|\s*`(?:INSTANCE|SHARED)`\s*\|/);
+  assert.match(memory, /map of tags/i);
+  assert.match(memory, /remains private until reviewed/i);
   assert.match(memory, /soft context/i);
   assert.match(memory, /version-aware/i);
   assert.match(memory, /20,000 tokens/);

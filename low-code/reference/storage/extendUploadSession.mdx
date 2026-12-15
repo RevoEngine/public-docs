@@ -12,7 +12,7 @@ icon: code
 Extends the TTL for an active upload session.
 
 Notes:
-- Unavailable with `readOnly: true` (throws an error).
+- Throws if `readOnly: true`.
 - uploadPart renews the durable session lease automatically; call this only across idle gaps.
 
 ### Overloads

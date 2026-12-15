@@ -14,7 +14,7 @@
     "platformOpenApi": {
       "snapshot": "api-reference/source/platform.openapi.json",
       "published": "api-reference/openapi.json",
-      "operations": 607
+      "operations": 605
     },
     "lowCodeRuntime": {
       "snapshot": "low-code/reference/source/api.public.d.ts",
@@ -121,6 +121,7 @@
         "low-code/reference/api/triggerJob.mdx",
         "low-code/reference/api/triggerJobs.mdx",
         "low-code/reference/api/triggerWebhook.mdx",
+        "low-code/reference/api/triggerWebhooks.mdx",
         "low-code/reference/api/cancelJobs.mdx",
         "low-code/reference/api/retryJobs.mdx",
         "low-code/reference/api/deleteJobs.mdx",
@@ -146,6 +147,7 @@
         "low-code/reference/storage/unpack.mdx",
         "low-code/reference/storage/createUploadSession.mdx",
         "low-code/reference/storage/extendUploadSession.mdx",
+        "low-code/reference/storage/getUploadProgress.mdx",
         "low-code/reference/storage/getUploadSession.mdx",
         "low-code/reference/storage/uploadPart.mdx",
         "low-code/reference/storage/finalizeUploadSession.mdx",
